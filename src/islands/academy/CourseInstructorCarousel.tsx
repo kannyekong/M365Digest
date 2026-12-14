@@ -38,7 +38,7 @@ export default function CourseInstructorCarousel({
 
   if (!instructors.length) {
     return (
-      <section className="flex h-full min-h-[180px] flex-col justify-between rounded-2xl border border-dashed border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
+      <section className="flex h-full min-h-[180px] flex-col justify-between rounded-2xl border border-dashed border-slate-200 bg-white p-5 transition-colors dark:border-slate-800 dark:bg-slate-900">
         <div>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-500 dark:bg-violet-950/40 dark:text-violet-400">
@@ -74,7 +74,7 @@ export default function CourseInstructorCarousel({
   const instructor = instructors[activeIndex];
 
   return (
-    <section className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 py-1 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <section className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 py-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="relative z-10 mt-4" aria-live="polite" aria-atomic="true">
         <div className="flex items-center gap-4">
           {instructor.photo_url ? (

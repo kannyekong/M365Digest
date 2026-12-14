@@ -336,21 +336,21 @@ export default function StudentDashboard() {
       <div className="min-h-screen p-5 dark:bg-slate-950 md:p-6 xl:p-8">
         <div className="mx-auto max-w-[1600px]">
           <div className="animate-pulse space-y-6">
-            <div className="h-28 rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
+            <div className="h-28 rounded-2xl bg-white  dark:bg-slate-900" />
 
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {Array.from({ length: 4 }).map((_, index) => (
                 <div
                   key={index}
 
-                  className="h-32 rounded-2xl bg-white shadow-sm dark:bg-slate-900"
+                  className="h-32 rounded-2xl bg-white  dark:bg-slate-900"
                 />
               ))}
             </div>
 
-            <div className="h-64 rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
+            <div className="h-64 rounded-2xl bg-white  dark:bg-slate-900" />
 
-            <div className="h-72 rounded-2xl bg-white shadow-sm dark:bg-slate-900" />
+            <div className="h-72 rounded-2xl bg-white  dark:bg-slate-900" />
           </div>
         </div>
       </div>
@@ -361,7 +361,7 @@ export default function StudentDashboard() {
     return (
       <div className="min-h-screen p-5">
         <div className="mx-auto max-w-[1600px]">
-          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm dark:border-red-900/50 dark:bg-slate-900">
+          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center  dark:border-red-900/50 dark:bg-slate-900">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-950/40">
               <Clock3 size={22} />
             </div>
@@ -490,7 +490,7 @@ export default function StudentDashboard() {
 
             {/* Relative wrapper anchors the arrows to the course card. */}
             <div className="relative">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white  dark:border-slate-800 dark:bg-slate-900">
                 <div className="grid md:grid-cols-[220px_1fr]">
                   <div className="flex min-h-[180px] items-center justify-center overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-orange-100 text-sky-600 dark:from-sky-950 dark:via-emerald-950 dark:to-yellow-950 dark:text-sky-300">
                     <img
@@ -549,25 +549,27 @@ export default function StudentDashboard() {
                 </div>
               </div>
 
-              <>
-                <button
-                  type="button"
-                  onClick={previousCourse}
-                  aria-label="Previous course"
-                  className="absolute left-10 top-1/2 z-10 flex h-13 w-13 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-transparent text-white shadow-md transition hover:bg-orange-500 hover:text-white dark:border-slate-700 dark:bg-slate-900/95 dark:text-white"
-                >
-                  <ArrowLeft size={20} />
-                </button>
+              {continueLearningCourses.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={previousCourse}
+                    aria-label="Previous course"
+                    className="absolute left-10 top-1/2 z-10 flex h-13 w-13 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-transparent text-white shadow-md transition hover:bg-orange-500 hover:text-white dark:border-slate-700 dark:bg-slate-900/95 dark:text-white"
+                  >
+                    <ArrowLeft size={20} />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={nextCourse}
-                  aria-label="Next course"
-                  className="absolute right-10 top-1/2 z-10 flex h-13 w-13 -translate-y-1/2 items-center justify-center rounded-full border border-orange-500 bg-transparent text-orange-500 shadow-md transition hover:bg-orange-500 hover:text-white dark:border-slate-700 dark:bg-slate-900/95 dark:text-white"
-                >
-                  <ArrowRight size={20} />
-                </button>
-              </>
+                  <button
+                    type="button"
+                    onClick={nextCourse}
+                    aria-label="Next course"
+                    className="absolute right-10 top-1/2 z-10 flex h-13 w-13 -translate-y-1/2 items-center justify-center rounded-full border border-orange-500 bg-transparent text-orange-500 shadow-md transition hover:bg-orange-500 hover:text-white dark:border-slate-700 dark:bg-slate-900/95 dark:text-white"
+                  >
+                    <ArrowRight size={20} />
+                  </button>
+                </>
+              )}
             </div>
 
             {continueLearningCourses.length > 1 && (
@@ -615,7 +617,7 @@ export default function StudentDashboard() {
             <a
               href="/student/courses"
 
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="group rounded-2xl border border-slate-200 bg-white p-5  transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
                 <BookOpen size={21} />
@@ -642,7 +644,7 @@ export default function StudentDashboard() {
             <a
               href="/student/resources"
 
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="group rounded-2xl border border-slate-200 bg-white p-5  transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-400">
                 <LibraryBig size={21} />
@@ -669,7 +671,7 @@ export default function StudentDashboard() {
             <a
               href="/student/progress"
 
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="group rounded-2xl border border-slate-200 bg-white p-5  transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400">
                 <Footprints size={21} />
@@ -696,7 +698,7 @@ export default function StudentDashboard() {
             <a
               href="/student/certificate"
 
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+              className="group rounded-2xl border border-slate-200 bg-white p-5  transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-50 text-yellow-600 dark:bg-yellow-950/40 dark:text-yellow-400">
                 <Award size={21} />
@@ -722,7 +724,7 @@ export default function StudentDashboard() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white  dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5 dark:border-slate-800">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-500">

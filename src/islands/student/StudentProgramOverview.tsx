@@ -738,7 +738,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white  dark:border-slate-800 dark:bg-slate-900">
           <div className="grid min-h-[430px] lg:grid-cols-[1.05fr_0.95fr]">
             <div className="animate-pulse p-8 md:p-10">
               <div className="h-5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
@@ -771,7 +771,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
 
   if (errorMessage || !program) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-white p-10 text-center shadow-sm dark:border-red-900/60 dark:bg-slate-900">
+      <div className="rounded-3xl border border-red-200 bg-white p-10 text-center  dark:border-red-900/60 dark:bg-slate-900">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500 dark:bg-red-950/40">
           <BookOpen size={24} />
         </div>
@@ -798,9 +798,9 @@ export default function StudentProgramOverview({ programSlug }: Props) {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-3xl bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative isolate flex flex-col justify-center overflow-hidden rounded-tl-2xl bg-gradient-to-r from-orange-500 via-fuchsia-500 to-indigo-600 p-3 text-white md:p-8">
+          <div className="relative isolate flex flex-col justify-center overflow-hidden rounded-tl-2xl bg-white p-4 md:p-8">
             <div
               aria-hidden="true"
 
@@ -824,7 +824,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
             <div className="relative z-10">
               <div className="flex flex-wrap items-center gap-2">
                 {program.code && (
-                  <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+                  <span className="inline-flex items-center rounded-full border border-slate-200 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-black">
                     {program.code}
                   </span>
                 )}
@@ -837,7 +837,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
                 )}
               </div>
 
-              <h1 className="mt-6 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="mt-6 max-w-2xl text-3xl font-bold tracking-tight text-black sm:text-4xl lg:text-5xl">
                 {program.title}
               </h1>
 
@@ -856,7 +856,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
                   <a
                     href={`/student/courses/${program.slug}/checkout`}
 
-                    className="inline-flex items-center gap-2 rounded-xl border border-white px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:ring-offset-2 focus:ring-offset-indigo-900"
+                    className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:ring-offset-2 focus:ring-offset-indigo-900"
                   >
                     <ShoppingCart size={17} />
                     Enroll Now
@@ -867,7 +867,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
                 <a
                   href="#curriculum"
 
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-orange-500 bg-white/10 px-5 py-3 text-sm font-semibold text-orange-500 backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <BookOpen size={17} />
                   View Curriculum
@@ -903,7 +903,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5  transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <Clock3 className="pointer-events-none absolute -bottom-3 -right-15 h-48 w-48 rotate-[-12deg] text-orange-500/[0.04] transition-transform duration-300 group-hover:scale-110 dark:text-orange-400/[0.10]" />
 
           <div className="relative z-10">
@@ -923,7 +923,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
           </div>
         </div>
 
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5  transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <GraduationCap className="pointer-events-none absolute -bottom-3 -right-15 h-48 w-48 rotate-[-12deg] text-blue-500/[0.04] transition-transform duration-300 group-hover:scale-110 dark:text-blue-400/[0.10]" />
 
           <div className="relative z-10">
@@ -941,7 +941,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
           </div>
         </div>
 
-        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5  transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <BookOpen className="pointer-events-none absolute -bottom-3 -right-8 h-48 w-48 rotate-[-12deg] text-emerald-500/[0.04] transition-transform duration-300 group-hover:scale-110 dark:text-emerald-400/[0.10]" />
 
           <div className="relative z-10">
@@ -963,7 +963,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
       </section>
 
       {enrollment && (
-        <section className="overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-white shadow-sm dark:border-orange-900/50 dark:from-orange-950/30 dark:via-slate-900 dark:to-slate-900">
+        <section className="overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-white  dark:border-orange-900/50 dark:from-orange-950/30 dark:via-slate-900 dark:to-slate-900">
           <div className="p-6 md:p-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
@@ -1010,7 +1010,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           {program.description && (
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-8">
+            <section className="rounded-3xl border border-slate-200 bg-white p-6  dark:border-slate-800 dark:bg-slate-900 md:p-8">
               <div className="flex items-center gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-500">
@@ -1024,9 +1024,9 @@ export default function StudentProgramOverview({ programSlug }: Props) {
               </div>
 
               <div className="mt-6">
-                <div className="whitespace-pre-line text-sm leading-7 text-slate-600 dark:text-slate-300">
+                <p className="whitespace-pre-line text-sm font-light leading-7 dark:text-slate-300">
                   {displayedDescription}
-                </div>
+                </p>
 
                 {isDescriptionLong && (
                   <button
@@ -1050,7 +1050,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
           <section
             id="curriculum"
 
-            className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="overflow-hidden rounded-3xl border border-slate-200 bg-white  dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-200 p-6 dark:border-slate-800 md:p-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -1165,7 +1165,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
                         <div className="border-t border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950/30">
                           {module.description && (
                             <div className="border-b border-slate-200 px-5 py-4 text-sm leading-6 text-slate-500 dark:border-slate-800 dark:text-slate-400 md:px-6">
-                              {module.description}
+                              <p className="font-light">{module.description}</p>
                             </div>
                           )}
 
@@ -1294,7 +1294,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
 
         <aside className="h-fit space-y-6 xl:sticky xl:top-24">
           {!enrollment ? (
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white  dark:border-slate-800 dark:bg-slate-900">
               <div className="border-b border-slate-200 p-6 dark:border-slate-800">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-500">
                   Start learning
@@ -1369,7 +1369,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
             <>
               {nextLesson && (
                 <section className="rounded-3xl bg-white p-6 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                  <div className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-emerald-900/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                  <div className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-5  transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-emerald-900/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
@@ -1407,7 +1407,7 @@ export default function StudentProgramOverview({ programSlug }: Props) {
             </>
           )}
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-3xl border border-slate-200 bg-white p-6  dark:border-slate-800 dark:bg-slate-900">
             <div className="border-b border-slate-200 p-2">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Course at a glance

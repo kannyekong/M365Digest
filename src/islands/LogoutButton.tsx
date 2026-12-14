@@ -28,7 +28,7 @@ export default function LogoutButton({ userType }: LogoutButtonProps) {
     <button
       type="button"
       onClick={handleLogout}
-      className="ml-4 flex w-3/4 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-orange-50 transition hover:bg-orange-600 hover:text-white"
+      className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-orange-50 transition hover:bg-orange-600 hover:text-white"
     >
       <LogOut size={20} />
       Logout

@@ -32,7 +32,7 @@ export default function SummaryCard({
 }: SummaryCardProps) {
   // Render a premium dashboard summary card.
   return (
-    <div className="group relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+    <div className="group relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 transition-all duration-300 hover:border-slate-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
       {/* Decorative watermark */}
       {WatermarkIcon && (
         <WatermarkIcon

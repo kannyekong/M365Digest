@@ -412,7 +412,7 @@ function NavigationLevel({
               "flex items-center gap-4 py-2 text-xs transition",
               depth === 0 ? "rounded-xl px-3" : getNestedPadding(depth),
               active
-                ? "bg-orange-50 font-semibold text-orange-500 dark:bg-sky-950/60 dark:text-sky-300"
+                ? "bg-orange-50 font-extralight text-orange-500 dark:bg-sky-950/60 dark:text-sky-300"
                 : depth === 0
                   ? "text-slate-800 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
                   : "text-black hover:bg-slate-50 hover:text-orange-500 dark:text-slate-200 dark:hover:bg-slate-900",
@@ -420,7 +420,7 @@ function NavigationLevel({
           >
             {Icon && <Icon size={18} className="shrink-0" />}
 
-            <span className="min-w-0 flex-1 truncate">{item.title}</span>
+            <span className="min-w-0 flex-1 truncate font-extralight">{item.title}</span>
           </a>
         );
       })}

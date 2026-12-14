@@ -84,7 +84,7 @@ export default function AnalogClockWidget({
   const hourAngle = (clock.hours % 12) * 30 + clock.minutes * 0.5;
 
   return (
-    <section className="w-full rounded-2xl bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
+    <section className="w-full rounded-2xl bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-col items-center gap-3">
         {/* <div className="relative aspect-square w-full max-w-[120px]">
           <svg
@@ -187,9 +187,9 @@ export default function AnalogClockWidget({
           </svg>
         </div> */}
 
-        <div className="text-center border-2 border-orange-200 p-3 rounded-lg">
+        <div className="text-center p-3 rounded-lg">
           <p
-            className="text-2xl digital-clock font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white"
+            className="text-2xl digital-clock border rounded font-semibold tracking-tight tabular-nums text-orange-500 dark:text-white"
             aria-live="off"
           >
             {clock.digitalTime}
