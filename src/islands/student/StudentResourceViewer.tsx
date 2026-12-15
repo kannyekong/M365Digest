@@ -846,12 +846,9 @@ export default function StudentResourceViewer({
                                 <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 opacity-60" />
                               )}
                               <span className="min-w-0 flex-1">
-                                <a
-                                  href={`/student/courses/${programSlug}/lessons/${lesson.id}`}
-                                  className="block text-sm font-medium leading-5 hover:underline"
-                                >
+                                <span className="block text-sm font-medium leading-5">
                                   {lesson.title}
-                                </a>
+                                </span>
                                 <span className="mt-1 block text-xs capitalize opacity-70">
                                   {lessonType} · {lesson.material_count} lesson
                                   materials · {timeLabel}
@@ -884,6 +881,12 @@ export default function StudentResourceViewer({
                                           event.shiftKey ||
                                           event.altKey
                                         ) {
+                                          return;
+                                        }
+
+                                        // Navigate to another lesson before selecting its material.
+                                        // The current viewer only has resource data for its own lesson.
+                                        if (lesson.id !== lessonId) {
                                           return;
                                         }
 
