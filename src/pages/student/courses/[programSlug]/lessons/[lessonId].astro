@@ -345,11 +345,11 @@ const lessonTypeLabel = lesson.lesson_type
             class="border-t border-slate-200 px-4 py-3 text-sm leading-6 font-light dark:border-slate-700 dark:text-slate-300"
           >
             {lessonDescriptionItems.length > 0 ? (
-              <ul class="list-disc space-y-1 pl-5 font-light">
+              <ol class="list-decimal space-y-1 pl-5 font-light [font-family:Montserrat,sans-serif]">
                 {lessonDescriptionItems.map((item) => (
                   <li class="font-light">{item}</li>
                 ))}
-              </ul>
+              </ol>
             ) : (
               <p>No lesson description available</p>
             )}
