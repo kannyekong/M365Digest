@@ -53,6 +53,12 @@ if (lessonError || !lesson) {
   return Astro.redirect(`/student/courses/${programSlug}`);
 }
 
+// Convert bullet-separated lesson descriptions into individual list items.
+const lessonDescriptionItems = (lesson.description ?? "")
+  .split("•")
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 // Normalize studentSupabase's nested module relationship into one module object.
 const moduleData = Array.isArray(lesson.academy_program_modules)
   ? lesson.academy_program_modules[0]
@@ -338,9 +344,13 @@ const lessonTypeLabel = lesson.lesson_type
           <div
             class="border-t border-slate-200 px-4 py-3 text-sm leading-6 font-light dark:border-slate-700 dark:text-slate-300"
           >
-            <p>
-              {lesson.description?.trim() || "No lesson description available"}
-            </p>
+            {lessonDescriptionItems.length > 0 ? (
+              <ul class="list-disc space-y-1 pl-5">
+                {lessonDescriptionItems.map((item) => <li>{item}</li>)}
+              </ul>
+            ) : (
+              <p>No lesson description available</p>
+            )}
           </div>
         </details>
       </div>
