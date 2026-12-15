@@ -575,7 +575,32 @@ export default function StudentProgramOverview({ programSlug }: Props) {
         return;
       }
 
-      setLessons((lessonData ?? []) as Lesson[]);
+      // Preserve the curriculum sequence across modules.
+      // Lesson display_order can restart within each module, so sort by the
+      // parent module order first and then by the lesson order.
+      const moduleOrder = new Map(
+        loadedModules.map((module, index) => [
+          module.id,
+          Number.isFinite(module.display_order)
+            ? module.display_order
+            : index,
+        ])
+      );
+
+      const orderedLessons = ([...(lessonData ?? [])] as Lesson[]).sort(
+        (first, second) => {
+          const firstModuleOrder = moduleOrder.get(first.module_id) ?? 0;
+          const secondModuleOrder = moduleOrder.get(second.module_id) ?? 0;
+
+          if (firstModuleOrder !== secondModuleOrder) {
+            return firstModuleOrder - secondModuleOrder;
+          }
+
+          return first.display_order - second.display_order;
+        }
+      );
+
+      setLessons(orderedLessons);
 
       // Clear previous progress before loading the current program's enrollment progress.
 
@@ -650,13 +675,15 @@ export default function StudentProgramOverview({ programSlug }: Props) {
       : 0;
 
   const nextLesson = useMemo(() => {
-    return lessons.find((lesson) => {
-      const progress = progressRecords.find(
-        (record) => record.lesson_id === lesson.id
-      );
+    // Resume at the earliest lesson in curriculum order that is not completed.
+    // Missing progress records are treated as not started, not as completed.
+    const progressByLessonId = new Map(
+      progressRecords.map((record) => [record.lesson_id, record])
+    );
 
-      return progress?.status !== "completed";
-    });
+    return lessons.find(
+      (lesson) => progressByLessonId.get(lesson.id)?.status !== "completed"
+    );
   }, [lessons, progressRecords]);
 
   const priceLabel = useMemo(() => {
