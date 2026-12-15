@@ -53,6 +53,11 @@ type LessonProgress = {
   last_accessed_at: string | null;
 };
 
+type CurriculumLesson = {
+  id: string;
+  program_id: string;
+};
+
 type CourseSummary = {
   enrollmentId: string;
   title: string;
@@ -75,6 +80,7 @@ export default function StudentDashboard() {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [progressRecords, setProgressRecords] = useState<LessonProgress[]>([]);
+  const [curriculumLessons, setCurriculumLessons] = useState<CurriculumLesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [activeCourseIndex, setActiveCourseIndex] = useState(0);
@@ -154,37 +160,97 @@ export default function StudentDashboard() {
       );
 
       setEnrollments(normalizedEnrollments);
+
+      // Collect the enrolled program IDs so the complete curriculum can be loaded.
+      const programIds = [
+        ...new Set(
+          normalizedEnrollments
+            .map((enrollment) => enrollment.academy_programs?.id)
+            .filter((id): id is string => Boolean(id))
+        ),
+      ];
+
       const enrollmentIds = normalizedEnrollments.map(
         (enrollment) => enrollment.id
       );
 
-      if (enrollmentIds.length === 0) {
+      // Reset curriculum and progress when the student has no enrollments.
+      if (enrollmentIds.length === 0 || programIds.length === 0) {
+        setCurriculumLessons([]);
         setProgressRecords([]);
         setLoading(false);
         return;
       }
 
+      // Load every module belonging to the student's enrolled programs.
+      const { data: moduleData, error: moduleError } = await studentSupabase
+        .from("academy_program_modules")
+        .select("id, program_id")
+        .in("program_id", programIds);
+
+      if (moduleError) {
+        console.error("Failed to load curriculum modules:", moduleError);
+        setErrorMessage("We could not load your course curriculum.");
+        setLoading(false);
+        return;
+      }
+
+      // Collect the module IDs required to retrieve all curriculum lessons.
+      const moduleIds = (moduleData ?? []).map((module) => module.id);
+
+      // Load every lesson, including lessons the student has not started.
+      const { data: lessonData, error: lessonError } =
+        moduleIds.length > 0
+          ? await studentSupabase
+              .from("academy_program_lessons")
+              .select("id, module_id")
+              .in("module_id", moduleIds)
+          : { data: [], error: null };
+
+      if (lessonError) {
+        console.error("Failed to load curriculum lessons:", lessonError);
+        setErrorMessage("We could not load your course lessons.");
+        setLoading(false);
+        return;
+      }
+
+      // Map each curriculum lesson to its parent program.
+      const moduleProgramMap = new Map(
+        (moduleData ?? []).map((module) => [module.id, module.program_id])
+      );
+
+      const normalizedLessons: CurriculumLesson[] = (lessonData ?? []).flatMap(
+        (lesson) => {
+          const programId = moduleProgramMap.get(lesson.module_id);
+
+          return programId
+            ? [{ id: lesson.id, program_id: programId }]
+            : [];
+        }
+      );
+
+      setCurriculumLessons(normalizedLessons);
+
+      // Load the student's saved lesson progress.
       const { data: progressData, error: progressError } = await studentSupabase
-
         .from("student_lesson_progress")
-
-        .select(
-          ` enrollment_id,
-            lesson_id,
-            status,
-            progress_percent,
-            last_accessed_at
-          `
-        )
+        .select(`
+          enrollment_id,
+          lesson_id,
+          status,
+          progress_percent,
+          last_accessed_at
+        `)
         .in("enrollment_id", enrollmentIds);
+
       if (progressError) {
         console.error("Failed to load lesson progress:", progressError);
         setErrorMessage("We could not load your learning progress.");
         setLoading(false);
         return;
       }
-      setProgressRecords(progressData ?? []);
 
+      setProgressRecords(progressData ?? []);
       setLoading(false);
     }
     loadDashboard();
@@ -194,33 +260,42 @@ export default function StudentDashboard() {
 
   const courseSummaries = useMemo<CourseSummary[]>(() => {
     return enrollments
-
       .filter(
         (enrollment) =>
           enrollment.academy_programs &&
           enrollment.academy_programs.status !== "archived"
       )
-
       .map((enrollment) => {
         const program = enrollment.academy_programs!;
 
-        const courseProgress = progressRecords.filter(
-          (progress) => progress.enrollment_id === enrollment.id
+        // Retrieve all lessons belonging to this enrolled program.
+        const programLessons = curriculumLessons.filter(
+          (lesson) => lesson.program_id === program.id
         );
 
-        const totalLessons = courseProgress.length;
+        // Match saved progress against the complete curriculum.
+        const courseProgress = programLessons.map((lesson) =>
+          progressRecords.find(
+            (progress) =>
+              progress.enrollment_id === enrollment.id &&
+              progress.lesson_id === lesson.id
+          )
+        );
 
+        const totalLessons = programLessons.length;
+
+        // Count only lessons explicitly marked as completed.
         const completedLessons = courseProgress.filter(
-          (progress) => progress.status === "completed"
+          (progress) => progress?.status === "completed"
         ).length;
 
+        // Calculate lesson-level progress against all curriculum lessons.
         const progress =
           totalLessons > 0
             ? Math.round(
                 courseProgress.reduce(
                   (total, lesson) =>
-                    total + Number(lesson.progress_percent || 0),
-
+                    total + Number(lesson?.progress_percent ?? 0),
                   0
                 ) / totalLessons
               )
@@ -237,27 +312,31 @@ export default function StudentDashboard() {
           thumbnail_image_url: program.thumbnail_image_url,
         };
       });
-  }, [enrollments, progressRecords]);
+  }, [enrollments, curriculumLessons, progressRecords]);
   // Calculates the summary statistics displayed at the top of the dashboard.
   const stats = useMemo(() => {
     if (courseSummaries.length === 0) {
       return emptyStats;
     }
 
+    // A course is complete only when every curriculum lesson is completed.
+    const completed = courseSummaries.filter(
+      (course) =>
+        course.totalLessons > 0 &&
+        course.completedLessons === course.totalLessons
+    ).length;
+
+    // Count active courses with learning activity that are not yet completed.
     const inProgress = courseSummaries.filter(
       (course) =>
         course.status === "active" &&
         course.progress > 0 &&
-        course.progress < 100
+        course.completedLessons < course.totalLessons
     ).length;
 
-    const completed = courseSummaries.filter(
-      (course) => course.status === "completed" || course.progress >= 100
-    ).length;
-
+    // Overall progress represents the share of enrolled courses fully completed.
     const overallProgress = Math.round(
-      courseSummaries.reduce((total, course) => total + course.progress, 0) /
-        courseSummaries.length
+      (completed / courseSummaries.length) * 100
     );
 
     return {
