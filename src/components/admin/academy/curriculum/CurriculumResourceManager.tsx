@@ -912,7 +912,7 @@ export default function CurriculumResourceManager({
           </button>
         </footer>
       </div>
-      {showQuizBuilder ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm"><div className="max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"><QuizBuilder key={editingQuiz?.id ?? "new-lesson-quiz"} programId={programId} moduleId={moduleId} lessonId={lessonId} defaultDisplayOrder={nextMaterialDisplayOrder} quiz={editingQuiz} onSaved={handleQuizSaved} onDeleted={handleQuizDeleted} onCancel={() => { setShowQuizBuilder(false); setEditingQuiz(null); }} /></div></div> : null}
+      {showQuizBuilder ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm"><div className="max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"><QuizBuilder key={editingQuiz?.id ?? "new-lesson-quiz"} programId={programId} moduleId={moduleId} lessonId={lessonId} defaultDisplayOrder={nextMaterialDisplayOrder} occupiedDisplayOrders={[...resources.map((resource) => resource.display_order), ...quizzes.filter((item) => item.id !== editingQuiz?.id).map((item) => item.display_order)]} quiz={editingQuiz} onSaved={handleQuizSaved} onDeleted={handleQuizDeleted} onCancel={() => { setShowQuizBuilder(false); setEditingQuiz(null); }} /></div></div> : null}
     </div>
   );
 }
