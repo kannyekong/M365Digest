@@ -317,9 +317,15 @@ export default function StudentResourceViewer({
                 display_order: quiz.display_order,
                 kind: "quiz" as const,
               }));
-            // Keep the configured curriculum sequence regardless of completion state.
+            // Keep every resource before quizzes, preserving display order within each group.
             const materials = [...lessonResources, ...lessonQuizzes].sort(
-              (a, b) => a.display_order - b.display_order
+              (a, b) => {
+                if (a.kind !== b.kind) {
+                  return a.kind === "resource" ? -1 : 1;
+                }
+
+                return a.display_order - b.display_order;
+              }
             );
 
             return {
