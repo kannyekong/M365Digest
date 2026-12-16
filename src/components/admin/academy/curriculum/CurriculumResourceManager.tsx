@@ -239,8 +239,19 @@ export default function CurriculumResourceManager({
     void loadResources();
   }, [lessonId]);
 
-  /** Open the quiz builder to create a quiz for this lesson. */
-  function handleAddQuiz() { setEditingQuiz(null); setShowQuizBuilder(true); }
+  /** Open the quiz builder with the next position in the shared lesson sequence. */
+  function handleAddQuiz() {
+    setEditingQuiz(null);
+    setShowQuizBuilder(true);
+  }
+
+  // Find the next available position across both resources and quizzes.
+  const nextMaterialDisplayOrder =
+    Math.max(
+      -1,
+      ...resources.map((resource) => resource.display_order),
+      ...quizzes.map((quiz) => quiz.display_order)
+    ) + 1;
 
   /** Keep the lesson quiz list synchronized after saving a quiz. */
   function handleQuizSaved(quiz: AcademyQuiz) {
@@ -253,7 +264,17 @@ export default function CurriculumResourceManager({
     if (movingQuizId) return;
     setMovingQuizId(quiz.id);
     try {
-      const updated = await updateAcademyQuiz(quiz.id, { module_id: null, lesson_id: lessonId });
+      const nextDisplayOrder =
+        Math.max(
+          -1,
+          ...resources.map((resource) => resource.display_order),
+          ...quizzes.map((item) => item.display_order)
+        ) + 1;
+      const updated = await updateAcademyQuiz(quiz.id, {
+        module_id: null,
+        lesson_id: lessonId,
+        display_order: nextDisplayOrder,
+      });
       setModuleQuizzes((current) => current.filter((item) => item.id !== quiz.id));
       setQuizzes((current) => [...current, updated].sort((a, b) => a.display_order - b.display_order));
       toast.success("Quiz moved to this lesson. Existing attempts were preserved.");
@@ -891,7 +912,7 @@ export default function CurriculumResourceManager({
           </button>
         </footer>
       </div>
-      {showQuizBuilder ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm"><div className="max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"><QuizBuilder key={editingQuiz?.id ?? "new-lesson-quiz"} programId={programId} moduleId={moduleId} lessonId={lessonId} quiz={editingQuiz} onSaved={handleQuizSaved} onDeleted={handleQuizDeleted} onCancel={() => { setShowQuizBuilder(false); setEditingQuiz(null); }} /></div></div> : null}
+      {showQuizBuilder ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm"><div className="max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"><QuizBuilder key={editingQuiz?.id ?? "new-lesson-quiz"} programId={programId} moduleId={moduleId} lessonId={lessonId} defaultDisplayOrder={nextMaterialDisplayOrder} quiz={editingQuiz} onSaved={handleQuizSaved} onDeleted={handleQuizDeleted} onCancel={() => { setShowQuizBuilder(false); setEditingQuiz(null); }} /></div></div> : null}
     </div>
   );
 }
