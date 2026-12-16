@@ -219,6 +219,7 @@ const curriculumModules = (programModules ?? []).map((academyModule) => ({
             title: resource.title,
             resource_type: resource.resource_type,
             duration_seconds: resource.duration_seconds,
+            display_order: resource.display_order,
             kind: "resource" as const,
           })
         ),
@@ -227,9 +228,17 @@ const curriculumModules = (programModules ?? []).map((academyModule) => ({
           title: quiz.title,
           resource_type: "quiz",
           duration_seconds: null,
+          display_order: quiz.display_order,
           kind: "quiz" as const,
         })),
-      ].sort((a, b) => a.title.localeCompare(b.title)),
+      ].sort((a, b) => {
+        // Keep all lesson resources before quizzes, preserving each group's configured order.
+        if (a.kind !== b.kind) {
+          return a.kind === "resource" ? -1 : 1;
+        }
+
+        return a.display_order - b.display_order;
+      }),
       material_count:
         (curriculumResourceMap.get(programLesson.id) ?? []).length +
         (curriculumQuizMap.get(programLesson.id) ?? []).length,
