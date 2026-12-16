@@ -43,6 +43,7 @@ interface QuizBuilderProps {
   programId: string;
   moduleId?: string | null;
   lessonId?: string | null;
+  defaultDisplayOrder?: number;
   quiz?: AcademyQuiz | null;
   onSaved?: (quiz: AcademyQuiz) => void;
   onDeleted?: () => void;
@@ -134,6 +135,7 @@ export default function QuizBuilder({
   programId,
   moduleId = null,
   lessonId = null,
+  defaultDisplayOrder = 0,
   quiz = null,
   onSaved,
   onDeleted,
@@ -143,6 +145,7 @@ export default function QuizBuilder({
 
   const [title, setTitle] = useState(quiz?.title ?? "");
   const [description, setDescription] = useState(quiz?.description ?? "");
+  const [displayOrder, setDisplayOrder] = useState(quiz?.display_order ?? defaultDisplayOrder);
   const [passingScore, setPassingScore] = useState(quiz?.passing_score ?? 80);
   const [maxAttempts, setMaxAttempts] = useState<number | null>(
     quiz?.max_attempts ?? null
@@ -173,6 +176,7 @@ export default function QuizBuilder({
     return (
       title.trim() !== quiz.title ||
       description !== (quiz.description ?? "") ||
+      displayOrder !== quiz.display_order ||
       passingScore !== quiz.passing_score ||
       maxAttempts !== quiz.max_attempts ||
       isRequired !== quiz.is_required ||
@@ -182,6 +186,7 @@ export default function QuizBuilder({
     quiz,
     title,
     description,
+    displayOrder,
     passingScore,
     maxAttempts,
     isRequired,
@@ -435,7 +440,7 @@ export default function QuizBuilder({
       max_attempts: maxAttempts,
       is_required: isRequired,
       is_published: isPublished,
-      display_order: 0,
+      display_order: displayOrder,
     };
 
     const createdQuiz = await createAcademyQuiz(input);
@@ -468,6 +473,7 @@ export default function QuizBuilder({
         max_attempts: maxAttempts,
         is_required: isRequired,
         is_published: isPublished,
+        display_order: displayOrder,
       });
 
       toast.success("Quiz updated successfully. You can close the quiz modal now.");
@@ -963,6 +969,24 @@ export default function QuizBuilder({
                 placeholder="e.g. Module 1 Assessment"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
+            </label>
+
+            <label className="space-y-2">
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Display Order
+              </span>
+
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={displayOrder}
+                onChange={(event) => setDisplayOrder(Math.max(0, Number(event.target.value) || 0))}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              />
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                Uses the same sequence as videos and other lesson materials. Lower numbers appear first.
+              </span>
             </label>
 
             <label className="space-y-2">
