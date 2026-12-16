@@ -232,12 +232,18 @@ const curriculumModules = (programModules ?? []).map((academyModule) => ({
           kind: "quiz" as const,
         })),
       ].sort((a, b) => {
-        // Keep all lesson resources before quizzes, preserving each group's configured order.
+        // Use one shared sequence for lesson resources and quizzes.
+        const orderDifference = a.display_order - b.display_order;
+        if (orderDifference !== 0) {
+          return orderDifference;
+        }
+
+        // Keep ties deterministic while administrators resolve duplicate positions.
         if (a.kind !== b.kind) {
           return a.kind === "resource" ? -1 : 1;
         }
 
-        return a.display_order - b.display_order;
+        return a.id.localeCompare(b.id);
       }),
       material_count:
         (curriculumResourceMap.get(programLesson.id) ?? []).length +
