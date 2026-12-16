@@ -44,6 +44,7 @@ interface QuizBuilderProps {
   moduleId?: string | null;
   lessonId?: string | null;
   defaultDisplayOrder?: number;
+  occupiedDisplayOrders?: number[];
   quiz?: AcademyQuiz | null;
   onSaved?: (quiz: AcademyQuiz) => void;
   onDeleted?: () => void;
@@ -136,6 +137,7 @@ export default function QuizBuilder({
   moduleId = null,
   lessonId = null,
   defaultDisplayOrder = 0,
+  occupiedDisplayOrders = [],
   quiz = null,
   onSaved,
   onDeleted,
@@ -430,6 +432,16 @@ export default function QuizBuilder({
       return null;
     }
 
+    if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+      toast.error("Display order must be a whole number greater than or equal to zero.");
+      return null;
+    }
+
+    if (occupiedDisplayOrders.includes(displayOrder)) {
+      toast.error("That display order is already used by another lesson material. Choose a different position.");
+      return null;
+    }
+
     const input: AcademyQuizInput = {
       program_id: programId,
       module_id: moduleId,
@@ -460,6 +472,16 @@ export default function QuizBuilder({
 
     if (!quizId) {
       toast.error("Quiz ID is missing.");
+      return;
+    }
+
+    if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+      toast.error("Display order must be a whole number greater than or equal to zero.");
+      return;
+    }
+
+    if (occupiedDisplayOrders.includes(displayOrder)) {
+      toast.error("That display order is already used by another lesson material. Choose a different position.");
       return;
     }
 
@@ -981,7 +1003,7 @@ export default function QuizBuilder({
                 min={0}
                 step={1}
                 value={displayOrder}
-                onChange={(event) => setDisplayOrder(Math.max(0, Number(event.target.value) || 0))}
+                onChange={(event) => setDisplayOrder(Number(event.target.value))}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
               <span className="block text-xs text-slate-500 dark:text-slate-400">
