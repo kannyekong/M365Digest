@@ -30,6 +30,7 @@ interface StudentLessonAccessProps {
         title: string;
         resource_type: string;
         duration_seconds: number | null;
+        display_order: number;
         kind: "resource" | "quiz";
       }>;
     }>;
