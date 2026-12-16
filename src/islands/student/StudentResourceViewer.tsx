@@ -317,14 +317,20 @@ export default function StudentResourceViewer({
                 display_order: quiz.display_order,
                 kind: "quiz" as const,
               }));
-            // Keep every resource before quizzes, preserving display order within each group.
+            // Sort resources and quizzes together using their shared lesson sequence.
             const materials = [...lessonResources, ...lessonQuizzes].sort(
               (a, b) => {
+                const orderDifference = a.display_order - b.display_order;
+                if (orderDifference !== 0) {
+                  return orderDifference;
+                }
+
+                // Keep duplicate positions deterministic while preserving both materials.
                 if (a.kind !== b.kind) {
                   return a.kind === "resource" ? -1 : 1;
                 }
 
-                return a.display_order - b.display_order;
+                return a.id.localeCompare(b.id);
               }
             );
 
