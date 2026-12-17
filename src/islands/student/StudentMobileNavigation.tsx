@@ -158,7 +158,7 @@ export default function StudentMobileNavigation({ currentPath }: Props) {
           className="inline-flex min-w-0 items-center"
         >
           <img
-            src="/logos/cloudtweaklogo.png"
+            src="/logos/cloudtweakacademy.png"
             alt="CloudTweak Academy"
             className="h-auto w-[150px] max-w-full"
           />
@@ -211,7 +211,7 @@ export default function StudentMobileNavigation({ currentPath }: Props) {
                 aria-label="CloudTweak Academy dashboard"
               >
                 <img
-                  src="/logos/cloudtweaklogo.png"
+                  src="/logos/cloudtweakacademy.png"
                   alt="CloudTweak Academy"
                   className="h-auto w-[145px]"
                 />
