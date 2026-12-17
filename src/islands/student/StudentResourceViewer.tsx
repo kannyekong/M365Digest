@@ -697,11 +697,6 @@ export default function StudentResourceViewer({
               })()}
             </div>
 
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-400/10 dark:text-indigo-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-              Learning resource
-            </div>
-
             <h4 className="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               {formatResourceType(resource.resource_type)}
             </h4>
