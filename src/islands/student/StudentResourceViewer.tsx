@@ -684,34 +684,60 @@ export default function StudentResourceViewer({
     }
 
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          {(() => {
-            const Icon = getResourceIcon(resource.resource_type);
-            return <Icon className="h-6 w-6" />;
-          })()}
+      <div className="relative isolate overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-slate-50 via-white to-indigo-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-indigo-200/40 blur-3xl dark:bg-indigo-500/10" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/3 -z-10 h-52 w-52 rounded-full bg-sky-200/40 blur-3xl dark:bg-sky-500/10" />
+
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="min-w-0">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white text-primary shadow-md shadow-indigo-950/5 dark:border-slate-700 dark:bg-slate-800">
+              {(() => {
+                const Icon = getResourceIcon(resource.resource_type);
+                return <Icon className="h-7 w-7" />;
+              })()}
+            </div>
+
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-400/10 dark:text-indigo-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              Learning resource
+            </div>
+
+            <h4 className="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+              {formatResourceType(resource.resource_type)}
+            </h4>
+
+            <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
+              Your next learning resource is ready. Open it in a new tab and continue learning at your own pace.
+            </p>
+
+            <a
+              href={resourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                void handleResourceOpened(resource);
+              }}
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            >
+              Open Resource
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="relative mx-auto hidden w-full max-w-[200px] md:block" aria-hidden="true">
+            <div className="absolute inset-3 rounded-[2rem] bg-gradient-to-br from-indigo-200/70 to-sky-100/70 blur-xl dark:from-indigo-500/20 dark:to-sky-500/10" />
+            <div className="relative flex aspect-square items-center justify-center rounded-[2rem] border border-white/80 bg-white/70 shadow-xl shadow-indigo-950/10 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/70">
+              <div className="absolute right-7 top-7 h-3 w-3 rounded-full bg-sky-400/80" />
+              <div className="absolute bottom-8 left-7 h-2.5 w-2.5 rounded-full bg-indigo-400/80" />
+              <div className="flex h-28 w-28 items-center justify-center rounded-[1.75rem] bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-600/25">
+                <BookOpen className="h-14 w-14" strokeWidth={1.5} />
+              </div>
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-100 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                Keep learning
+              </div>
+            </div>
+          </div>
         </div>
-
-        <h4 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
-          {formatResourceType(resource.resource_type)}
-        </h4>
-
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Open this resource in a new browser tab.
-        </p>
-
-        <a
-          href={resourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => {
-            void handleResourceOpened(resource);
-          }}
-          className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
-        >
-          Open Resource
-          <ExternalLink className="h-4 w-4" />
-        </a>
       </div>
     );
   }
