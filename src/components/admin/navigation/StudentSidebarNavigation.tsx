@@ -33,6 +33,7 @@ export interface StudentNavigationItem {
   href?: string;
   badge?: string;
   activeMatch?: boolean;
+  excludePaths?: string[];
   icon?: StudentNavigationIcon;
   links?: StudentNavigationItem[];
 }
@@ -66,13 +67,33 @@ function normalizePath(path?: string) {
   return cleanPath.replace(/\/+$/, "");
 }
 
-/* Determines whether a navigation link is the canonical active route. */
+/* Determines whether the current route belongs to a navigation link, including nested pages. */
 function isActiveLink(item: StudentNavigationItem, currentPath: string) {
   if (!item.href || item.activeMatch === false) {
     return false;
   }
 
-  return normalizePath(currentPath) === normalizePath(item.href);
+  const normalizedCurrentPath = normalizePath(currentPath);
+  const normalizedHref = normalizePath(item.href);
+
+  /* Keeps explicitly excluded child routes from activating a broader parent link. */
+  const isExcludedPath = item.excludePaths?.some((excludedPath) => {
+    const normalizedExcludedPath = normalizePath(excludedPath);
+
+    return (
+      normalizedCurrentPath === normalizedExcludedPath ||
+      normalizedCurrentPath.startsWith(`${normalizedExcludedPath}/`)
+    );
+  });
+
+  if (isExcludedPath) {
+    return false;
+  }
+
+  return (
+    normalizedCurrentPath === normalizedHref ||
+    normalizedCurrentPath.startsWith(`${normalizedHref}/`)
+  );
 }
 
 /* Determines whether an item or any of its descendants contains the active route. */
