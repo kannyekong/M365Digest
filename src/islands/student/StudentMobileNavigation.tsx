@@ -7,10 +7,10 @@ type Props = {
 
 const navigationItems = [
   { label: "Dashboard Overview", href: "/student/dashboard", icon: "grid" },
-  { label: "Explore Courses", href: "/student/courses", icon: "sparkles" },
+  { label: "Explore Courses", href: "/student/allcourses", icon: "sparkles" },
   {
     label: "My Courses",
-    href: "/student/courses/allcourses",
+    href: "/student/courses",
     icon: "graduation",
   },
   { label: "Resources", href: "/student/resources", icon: "library" },
