@@ -1012,7 +1012,7 @@ export default function StudentResourceViewer({
                                       <span className="min-w-0 flex-1">
                                         {typeBadge ? (
                                           <>
-                                            <span className="mr-1 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-4 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                                            <span className="mr-1 inline-flex items-center rounded-md border border-orange-200 bg-orange-50 px-1.5 py-0 text-[10px] font-semibold uppercase leading-4 text-orange-600 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300">
                                               {typeBadge}
                                             </span>
                                             {material.title.slice(typeBadge.length)}
