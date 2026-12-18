@@ -15,6 +15,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
 
 import {
   getStudentLessonResources,
@@ -513,20 +514,78 @@ export default function StudentResourceViewer({
     [quizzes, activeQuizId]
   );
 
-  /** Notify lesson progression controls when a student passes a quiz. */
+  /**
+   * Mark the quiz as passed, then open the next published resource or quiz
+   * in curriculum order, including materials in subsequent lessons/modules.
+   */
   function handleQuizProceed(result: StudentQuizResult) {
-    if (!result.passed) return;
+    if (!result.passed || !activeQuizId) return;
 
     // Reflect the newly passed quiz immediately in the lesson sidebar.
-    if (activeQuizId) {
-      setPassedQuizIds((current) => new Set(current).add(activeQuizId));
-    }
+    setPassedQuizIds((current) => new Set(current).add(activeQuizId));
 
+    // Notify the lesson progression system that this quiz was passed.
     window.dispatchEvent(
       new CustomEvent("academy:quiz-passed", {
         detail: { programId, moduleId, lessonId, enrollmentId, result },
       })
     );
+
+    // Flatten the already ordered curriculum so resources and quizzes share one sequence.
+    const orderedMaterials = curriculumData.flatMap((academyModule) =>
+      academyModule.lessons.flatMap((lesson) =>
+        lesson.materials.map((material) => ({
+          ...material,
+          lessonId: lesson.id,
+        }))
+      )
+    );
+
+    // Locate the current quiz in the complete course sequence.
+    const currentIndex = orderedMaterials.findIndex(
+      (material) =>
+        material.kind === "quiz" && material.id === activeQuizId
+    );
+
+    // Find the next available published learning material after this quiz.
+    const nextMaterial =
+      currentIndex >= 0 ? orderedMaterials[currentIndex + 1] ?? null : null;
+
+    if (!nextMaterial) {
+      toast.success(
+        "You have completed all currently available learning materials in this course."
+      );
+      window.location.href = `/student/courses/${programSlug}`;
+      return;
+    }
+
+    // Navigate to another lesson with its selected material in the URL.
+    if (nextMaterial.lessonId !== lessonId) {
+      const queryKey =
+        nextMaterial.kind === "quiz" ? "quizId" : "resourceId";
+
+      window.location.href =
+        `/student/courses/${programSlug}/lessons/${nextMaterial.lessonId}?${queryKey}=${nextMaterial.id}`;
+      return;
+    }
+
+    // Switch materials in the current lesson without reloading the page.
+    const queryKey =
+      nextMaterial.kind === "quiz" ? "quizId" : "resourceId";
+
+    window.history.pushState(
+      {},
+      "",
+      `/student/courses/${programSlug}/lessons/${lessonId}?${queryKey}=${nextMaterial.id}`
+    );
+
+    if (nextMaterial.kind === "quiz") {
+      setActiveResourceId(null);
+      setActiveQuizId(nextMaterial.id);
+    } else {
+      setActiveQuizId(null);
+      setActiveResourceId(nextMaterial.id);
+    }
   }
 
   /**
