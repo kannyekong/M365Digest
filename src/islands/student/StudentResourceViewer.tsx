@@ -1012,7 +1012,7 @@ export default function StudentResourceViewer({
                                       <span className="min-w-0 flex-1">
                                         {typeBadge ? (
                                           <>
-                                            <span className="mr-1 inline-flex items-center rounded-md border border-orange-200 bg-orange-50 px-1.5 py-0 text-[10px] font-semibold uppercase leading-4 text-orange-600 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300">
+                                            <span className={`mr-1 inline-flex items-center rounded-md border px-1.5 py-0 text-[10px] font-semibold uppercase leading-4 ${materialCompleted ? "border-green-200 bg-green-50 text-green-600 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300" : "border-orange-200 bg-orange-50 text-orange-600 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300"}`}>
                                               {typeBadge}
                                             </span>
                                             {material.title.slice(typeBadge.length)}
