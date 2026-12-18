@@ -956,6 +956,9 @@ export default function StudentResourceViewer({
                                       ? passedQuizIds.has(material.id)
                                       : progress[material.id]?.status ===
                                         "completed";
+                                  const typeBadge = material.title.match(
+                                    /^(Quiz|PDF)\\b/i
+                                  )?.[0];
 
                                   return (
                                     <a
@@ -1007,12 +1010,13 @@ export default function StudentResourceViewer({
                                         <PlayCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                       )}
                                       <span className="min-w-0 flex-1">
-                                        {/^(quiz|pdf)\\b/i.test(material.title.trim()) ? (
-                                          <span
-                                            className="inline-flex max-w-full items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold leading-4 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
-                                          >
-                                            {material.title}
-                                          </span>
+                                        {typeBadge ? (
+                                          <>
+                                            <span className="mr-1 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-4 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                                              {typeBadge}
+                                            </span>
+                                            {material.title.slice(typeBadge.length)}
+                                          </>
                                         ) : (
                                           material.title
                                         )}
