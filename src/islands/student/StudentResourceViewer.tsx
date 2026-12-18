@@ -957,7 +957,7 @@ export default function StudentResourceViewer({
                                       : progress[material.id]?.status ===
                                         "completed";
                                   const typeBadge = material.title.match(
-                                    /^(Quiz|PDF)\\b/i
+                                    /^(Quiz|PDF)\b/i
                                   )?.[0];
 
                                   return (
