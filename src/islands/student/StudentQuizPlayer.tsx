@@ -1,6 +1,8 @@
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ClipboardCheck,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -12,11 +14,12 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-import { startStudentQuiz, submitStudentQuiz } from "../../lib/academy";
+import { reviewStudentQuizAttempt, startStudentQuiz, submitStudentQuiz } from "../../lib/academy";
 
 import type {
   StudentQuizAttemptPayload,
   StudentQuizResult,
+  StudentQuizReview,
 } from "../../types/academy";
 
 interface StudentQuizPlayerProps {
@@ -52,6 +55,9 @@ export default function StudentQuizPlayer({
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const [result, setResult] = useState<StudentQuizResult | null>(null);
+  const [review, setReview] = useState<StudentQuizReview | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewError, setReviewError] = useState("");
 
   const [loading, setLoading] = useState(true);
 
@@ -100,6 +106,8 @@ export default function StudentQuizPlayer({
   const loadQuiz = async () => {
     setLoading(true);
     setResult(null);
+    setReview(null);
+    setReviewError("");
     setCurrentIndex(0);
 
     try {
@@ -250,6 +258,31 @@ export default function StudentQuizPlayer({
   };
 
   /**
+   * Loads the saved answers and authoritative grading for this completed attempt.
+   */
+  const handleReview = async () => {
+    if (!result || reviewLoading) return;
+    setReviewLoading(true);
+    setReviewError("");
+    try {
+      const reviewData = await reviewStudentQuizAttempt(result.attemptId);
+      setReview(reviewData);
+    } catch (error) {
+      console.error("Failed to load quiz answer review:", error);
+      setReviewError(error instanceof Error ? error.message : "Unable to load the answer review. Please try again.");
+      toast.error("Unable to load the answer review.");
+    } finally {
+      setReviewLoading(false);
+    }
+  };
+
+  /** Returns from the review to the quiz result summary. */
+  const handleCloseReview = () => {
+    setReview(null);
+    setReviewError("");
+  };
+
+  /**
    * Allows a passed student to continue to the next learning stage.
    */
   const handleProceed = () => {
@@ -301,6 +334,10 @@ export default function StudentQuizPlayer({
     );
   }
 
+  if (result && review) {
+    return <QuizReview review={review} onBack={handleCloseReview} />;
+  }
+
   if (result) {
     return (
       <QuizResult
@@ -309,6 +346,9 @@ export default function StudentQuizPlayer({
         attemptNumber={attempt.attemptNumber}
         maxAttempts={attempt.maxAttempts}
         retrying={retrying}
+        reviewLoading={reviewLoading}
+        reviewError={reviewError}
+        onReview={handleReview}
         onRetry={handleRetry}
         onProceed={handleProceed}
       />
@@ -512,6 +552,9 @@ interface QuizResultProps {
   attemptNumber: number;
   maxAttempts: number | null;
   retrying: boolean;
+  reviewLoading: boolean;
+  reviewError: string;
+  onReview: () => void;
   onRetry: () => void;
   onProceed: () => void;
 }
@@ -525,6 +568,9 @@ function QuizResult({
   attemptNumber,
   maxAttempts,
   retrying,
+  reviewLoading,
+  reviewError,
+  onReview,
   onRetry,
   onProceed,
 }: QuizResultProps) {
@@ -573,41 +619,23 @@ function QuizResult({
           <ResultStat label="Attempt" value={String(attemptNumber)} />
         </div>
 
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
           {result.passed ? (
-            <button
-              type="button"
-              onClick={onProceed}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
-            >
-              Continue
-              <ArrowRight className="h-4 w-4" />
+            <button type="button" onClick={onProceed} className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700">
+              Continue to Next Resource <ArrowRight className="h-4 w-4" />
             </button>
           ) : attemptsRemaining === null || attemptsRemaining > 0 ? (
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={retrying}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
-            >
-              {retrying ? (
-                <>
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                  Preparing retry...
-                </>
-              ) : (
-                <>
-                  <RotateCcw className="h-4 w-4" />
-                  Retry Quiz
-                </>
-              )}
+            <button type="button" onClick={onRetry} disabled={retrying} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+              {retrying ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Preparing retry...</> : <><RotateCcw className="h-4 w-4" /> Retry Quiz</>}
             </button>
           ) : (
-            <div className="inline-flex items-center justify-center rounded-xl bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              Maximum attempts reached
-            </div>
+            <div className="inline-flex items-center justify-center rounded-xl bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">Maximum attempts reached</div>
           )}
+          <button type="button" onClick={onReview} disabled={reviewLoading} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            {reviewLoading ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Loading review...</> : <><ClipboardCheck className="h-4 w-4" /> Review Answers</>}
+          </button>
         </div>
+        {reviewError ? <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">{reviewError}</p> : null}
 
         {!result.passed && attemptsRemaining !== null ? (
           <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
@@ -620,6 +648,40 @@ function QuizResult({
   );
 }
 
+
+interface QuizReviewProps { review: StudentQuizReview; onBack: () => void; }
+
+/** Displays the saved answers and grading for one completed quiz attempt. */
+function QuizReview({ review, onBack }: QuizReviewProps) {
+  return (
+    <section className="space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to quiz result</button>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500">Answer Review</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{review.title}</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Attempt {review.attemptNumber} · {review.questions.length} questions</p></div>
+          <div className="rounded-xl bg-slate-100 px-4 py-3 dark:bg-slate-800"><p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Your score</p><p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{review.percentage === null ? "—" : review.percentage.toFixed(0) + "%"} <span className="ml-2 text-xs font-medium text-slate-500">{review.passed ? "Passed" : "Not passed"}</span></p></div>
+        </div>
+      </div>
+      {review.questions.map((question, index) => (
+        <article key={question.questionId} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Question {index + 1}</span><span className={"rounded-full px-3 py-1 text-xs font-semibold " + (question.isCorrect ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400")}>{question.isCorrect ? "Correct" : "Incorrect"} · {question.pointsAwarded}/{question.points} points</span></div>
+          <h3 className="mt-3 text-base font-semibold leading-7 text-slate-900 dark:text-white">{question.questionText}</h3>
+          <div className="mt-4 space-y-2">
+            {question.options.map((option) => (
+              <div key={option.id} className={"flex items-start gap-3 rounded-xl border p-3 " + (option.isCorrect ? "border-emerald-300 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10" : option.selected ? "border-rose-300 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10" : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900")}>
+                <span className="mt-0.5 shrink-0">{option.isCorrect ? <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : option.selected ? <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" /> : <span className="block h-4 w-4 rounded-full border border-slate-300 dark:border-slate-600" />}</span>
+                <span className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{option.optionText}</span>
+                <span className="shrink-0 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{option.selected ? "Your answer" : option.isCorrect ? "Correct answer" : ""}</span>
+              </div>
+            ))}
+          </div>
+          {question.explanation ? <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Explanation</p><p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">{question.explanation}</p></div> : null}
+        </article>
+      ))}
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><ArrowLeft className="h-4 w-4" /> Back to quiz result</button>
+    </section>
+  );
+}
 interface ResultStatProps {
   label: string;
   value: string;
