@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Award,
   BookOpen,
+  BookOpenText,
   ChevronRight,
   CircleQuestionMark,
   CircleUserRound,
@@ -138,7 +139,7 @@ function getNavigationIcon(icon?: StudentNavigationIcon) {
       return LibraryBig;
 
     case "newsroom":
-      return Newspaper;
+      return BookOpenText;
 
     case "progress":
       return BookOpen;
