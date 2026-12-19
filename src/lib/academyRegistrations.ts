@@ -31,6 +31,11 @@ export interface AcademyRegistrationRecord extends Omit<
 /**
  * Filters supported by the Academy registrations admin page.
  */
+/**
+ * Sentinel used by the admin filter to select registrations without a program.
+ */
+export const ACADEMY_REGISTRATIONS_NO_PROGRAM_FILTER = "__no_program__";
+
 export interface AcademyRegistrationFilters {
   search?: string;
   programId?: string;
@@ -146,8 +151,10 @@ export async function listAcademyRegistrations({
     }
   );
 
-  // Filter registrations by the selected program.
-  if (filters.programId) {
+  // Filter registrations with no linked program separately from a specific program.
+  if (filters.programId === ACADEMY_REGISTRATIONS_NO_PROGRAM_FILTER) {
+    query = query.is("program_id", null);
+  } else if (filters.programId) {
     query = query.eq("program_id", filters.programId);
   }
 
