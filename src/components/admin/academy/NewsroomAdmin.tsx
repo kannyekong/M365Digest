@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Archive, FilePlus2, LoaderCircle, Newspaper, Pencil, Send, Star, Trash2 } from "lucide-react";
-import { supabase } from "../../../lib/supabase/client";
+import { supabase } from "../../../lib/superbase";
 
 type Category = { id: string; name: string; is_active: boolean };
 type Article = { id: string; title: string; slug: string; excerpt: string | null; content: unknown; cover_image_url: string | null; status: string; author_label: string; is_featured: boolean; read_time_minutes: number; category_id: string | null; published_at: string | null; updated_at: string };
