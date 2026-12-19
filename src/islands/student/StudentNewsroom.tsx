@@ -77,7 +77,7 @@ export default function StudentNewsroom() {
     <main className="min-h-screen bg-slate-50/70 p-5 dark:bg-slate-950 md:p-7">
       <div className="mx-auto max-w-[1400px] space-y-7">
         <section
-          className="relative min-h-[190px] overflow-hidden rounded-3xl bg-slate-950 bg-cover bg-center p-7 text-white md:min-h-[230px] md:p-10"
+          className="relative isolate h-[190px] overflow-hidden rounded-2xl bg-slate-950 bg-cover bg-center px-5 py-5 text-white shadow-sm sm:px-6 sm:py-8 md:h-[150px] md:px-7"
           style={{
             backgroundImage: 'url("https://uziqrzfbfjucelzmaaeq.supabase.co/storage/v1/object/public/cloudtweak-media/general/2026/12/43223732-4133-4bac-a2a8-061dd3480d95.png")',
             backgroundPosition: "center",
@@ -85,9 +85,9 @@ export default function StudentNewsroom() {
           }}
         >
           <div className="absolute inset-0 bg-slate-950/40" aria-hidden="true" />
-          <div className="relative z-10 max-w-2xl p-4 md:p-5">
-            <h2 className="text-3xl font-bold tracking-tight text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.45)] md:text-4xl">The Newsroom</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.45)] md:text-base">
+          <div className="relative z-10 max-w-3xl">
+            <h2 className="text-xl font-bold tracking-tight text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.45)] sm:text-2xl lg:text-3xl">The Newsroom</h2>
+            <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
               Your space for Academy updates, technology insights, learning resources, career opportunities and community stories.
             </p>
           </div>
