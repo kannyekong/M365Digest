@@ -1,37 +1,40 @@
 import { useEditor, EditorContent } from "@tiptap/react";
-import { useEffect } from "react";
 import type { JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
-import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Quote, Redo2, Undo2 } from "lucide-react";
+import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Quote, Redo2, Undo2, Strikethrough, Code, Minus } from "lucide-react";
 
 type Props = {
   value: string;
   onChange: (value: string) => void;
 };
 
-// Parse stored article JSON safely while retaining support for older plain-text drafts.
+// Convert stored JSON or legacy plain text into a valid Tiptap document.
 function parseContent(value: string): JSONContent {
   try {
     const parsed = JSON.parse(value) as JSONContent;
     if (parsed?.type === "doc") return parsed;
   } catch {
-    // Older drafts may contain plain text; convert each paragraph into a Tiptap node.
+    // Legacy drafts are converted into paragraphs below.
   }
 
   return {
     type: "doc",
-    content: value.split("\n\n").filter(Boolean).map((paragraph) => ({
-      type: "paragraph",
-      content: [{ type: "text", text: paragraph }],
-    })),
+    content: value.trim()
+      ? value.split(/\n\s*\n/).filter(Boolean).map((paragraph) => ({
+          type: "paragraph",
+          content: [{ type: "text", text: paragraph }],
+        }))
+      : [{ type: "paragraph" }],
   };
 }
 
-const toolbarButton = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800";
+const baseButton = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800";
+const inactiveButton = "border-transparent dark:border-transparent";
+const activeButton = "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300";
 
-// Rich Tiptap editor for Newsroom article content, using the Academy's installed editor extensions.
+// Reusable Newsroom Tiptap composer with stable editing state and visible formatting styles.
 export default function NewsroomRichTextEditor({ value, onChange }: Props) {
   const editor = useEditor({
     extensions: [
@@ -43,35 +46,21 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "prose prose-sm max-w-none min-h-[320px] px-4 py-3 text-slate-800 outline-none dark:prose-invert dark:text-slate-100 sm:prose-base",
+        "aria-label": "Newsroom article body",
+        class: "min-h-[320px] px-4 py-4 text-sm leading-7 text-slate-800 outline-none dark:text-slate-100 sm:text-base [&_p]:my-3 [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-xl [&_h3]:font-semibold [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-7 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-7 [&_li]:my-1 [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-indigo-600 [&_a]:underline [&_img]:my-4 [&_img]:max-h-[420px] [&_img]:rounded-xl [&_hr]:my-6 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:dark:bg-slate-800",
       },
     },
-    onCreate: ({ editor: currentEditor }) => onChange(JSON.stringify(currentEditor.getJSON())),
     onUpdate: ({ editor: currentEditor }) => onChange(JSON.stringify(currentEditor.getJSON())),
   });
 
-  // Keep the editor synchronized when an administrator switches between existing articles.
-  useEffect(() => {
-    if (!editor) return;
-    const nextContent = parseContent(value);
-    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(nextContent)) {
-      editor.commands.setContent(nextContent, { emitUpdate: false });
-    }
-  }, [editor, value]);
-
-  // Apply a formatting command while keeping the editor focused.
-  function run(command: () => void) {
-    if (editor) command();
-  }
-
-  // Prompt for an external image URL and insert it at the current cursor.
+  // Insert an image at the current cursor position.
   function insertImage() {
     if (!editor) return;
     const src = window.prompt("Enter the image URL");
     if (src?.trim()) editor.chain().focus().setImage({ src: src.trim(), alt: "Article image" }).run();
   }
 
-  // Prompt for a hyperlink and apply it to the selected text.
+  // Apply or remove a hyperlink on the selected text.
   function insertLink() {
     if (!editor) return;
     const previous = editor.getAttributes("link").href as string | undefined;
@@ -81,6 +70,18 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
     else editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
   }
 
+  // Render a toolbar action with a visual active state based on the current selection.
+  function toolButton(label: string, icon: React.ReactNode, active: boolean, action: () => void, disabled = false) {
+    return (
+      <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled}
+        className={baseButton + " " + (active ? activeButton : inactiveButton)}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={action}>
+        {icon}
+      </button>
+    );
+  }
+
   if (!editor) {
     return <div className="min-h-[380px] animate-pulse rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950" aria-label="Loading rich text editor" />;
   }
@@ -88,24 +89,27 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
       <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900">
-        <button type="button" className={toolbarButton} title="Bold" aria-label="Bold" onClick={() => run(() => editor.chain().focus().toggleBold().run())}><Bold size={16} /></button>
-        <button type="button" className={toolbarButton} title="Italic" aria-label="Italic" onClick={() => run(() => editor.chain().focus().toggleItalic().run())}><Italic size={16} /></button>
+        {toolButton("Bold", <Bold size={16} />, editor.isActive("bold"), () => editor.chain().focus().toggleBold().run())}
+        {toolButton("Italic", <Italic size={16} />, editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run())}
+        {toolButton("Strikethrough", <Strikethrough size={16} />, editor.isActive("strike"), () => editor.chain().focus().toggleStrike().run())}
+        {toolButton("Inline code", <Code size={16} />, editor.isActive("code"), () => editor.chain().focus().toggleCode().run())}
         <span className="mx-1 h-6 border-l border-slate-200 dark:border-slate-700" />
-        <button type="button" className={toolbarButton} title="Heading 2" aria-label="Heading 2" onClick={() => run(() => editor.chain().focus().toggleHeading({ level: 2 }).run())}><Heading2 size={16} /></button>
-        <button type="button" className={toolbarButton} title="Heading 3" aria-label="Heading 3" onClick={() => run(() => editor.chain().focus().toggleHeading({ level: 3 }).run())}><Heading3 size={16} /></button>
-        <button type="button" className={toolbarButton} title="Bullet list" aria-label="Bullet list" onClick={() => run(() => editor.chain().focus().toggleBulletList().run())}><List size={16} /></button>
-        <button type="button" className={toolbarButton} title="Numbered list" aria-label="Numbered list" onClick={() => run(() => editor.chain().focus().toggleOrderedList().run())}><ListOrdered size={16} /></button>
-        <button type="button" className={toolbarButton} title="Blockquote" aria-label="Blockquote" onClick={() => run(() => editor.chain().focus().toggleBlockquote().run())}><Quote size={16} /></button>
+        {toolButton("Heading 2", <Heading2 size={16} />, editor.isActive("heading", { level: 2 }), () => editor.chain().focus().toggleHeading({ level: 2 }).run())}
+        {toolButton("Heading 3", <Heading3 size={16} />, editor.isActive("heading", { level: 3 }), () => editor.chain().focus().toggleHeading({ level: 3 }).run())}
+        {toolButton("Bullet list", <List size={16} />, editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run())}
+        {toolButton("Numbered list", <ListOrdered size={16} />, editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run())}
+        {toolButton("Blockquote", <Quote size={16} />, editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run())}
+        {toolButton("Horizontal divider", <Minus size={16} />, false, () => editor.chain().focus().setHorizontalRule().run())}
         <span className="mx-1 h-6 border-l border-slate-200 dark:border-slate-700" />
-        <button type="button" className={toolbarButton} title="Insert link" aria-label="Insert link" onClick={insertLink}><Link2 size={16} /></button>
-        <button type="button" className={toolbarButton} title="Insert image" aria-label="Insert image" onClick={insertImage}><ImagePlus size={16} /></button>
+        {toolButton("Insert link", <Link2 size={16} />, editor.isActive("link"), insertLink)}
+        {toolButton("Insert image", <ImagePlus size={16} />, false, insertImage)}
         <span className="ml-auto flex gap-1">
-          <button type="button" className={toolbarButton} title="Undo" aria-label="Undo" disabled={!editor.can().undo()} onClick={() => run(() => editor.chain().focus().undo().run())}><Undo2 size={16} /></button>
-          <button type="button" className={toolbarButton} title="Redo" aria-label="Redo" disabled={!editor.can().redo()} onClick={() => run(() => editor.chain().focus().redo().run())}><Redo2 size={16} /></button>
+          {toolButton("Undo", <Undo2 size={16} />, false, () => editor.chain().focus().undo().run(), !editor.can().undo())}
+          {toolButton("Redo", <Redo2 size={16} />, false, () => editor.chain().focus().redo().run(), !editor.can().redo())}
         </span>
       </div>
       <EditorContent editor={editor} />
-      <div className="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-800">Rich text · Headings · Lists · Links · Images</div>
+      <div className="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-800">Rich text · Headings · Lists · Links · Images · Code</div>
     </div>
   );
 }
