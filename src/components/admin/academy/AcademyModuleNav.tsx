@@ -1,131 +1,84 @@
+import { useEffect, useRef, useState } from "react";
 import {
-  LayoutPanelTop,
-  GraduationCap,
-  Users,
-  BadgeDollarSign,
-  Award,
-  Dock,
-  NotepadTextDashed,
-  UserStar,
-  RotateCcw,
-  Presentation,
-  Newspaper,
+  LayoutPanelTop, GraduationCap, Users, Award, Dock, UserStar,
+  Presentation, Newspaper, ChevronDown, NotepadTextDashed,
 } from "lucide-react";
 
 interface AcademyModuleNavProps {
-  current:
-    | "Overview"
-    | "Programs"
-    | "Registrations"
-    | "Payments"
-    | "Certificates"
-    | "Categories"
-    | "Templates"
-    | "Sessions"
-    | ""
-    | "Instructors"
-    | "Newsroom";
+  current: "Overview" | "Programs" | "Registrations" | "Certificates" | "Categories" | "Templates" | "Sessions" | "" | "Instructors" | "Newsroom";
 }
+type NavKey = AcademyModuleNavProps["current"];
+interface NavChild { key: NavKey; label: string; href: string; icon: React.ElementType; }
+interface NavItem { key: string; label: string; href?: string; icon: React.ElementType; children?: NavChild[]; }
 
-const items = [
+const items: NavItem[] = [
+  { key: "Overview", label: "Overview", href: "/admin/academy", icon: LayoutPanelTop },
+  { key: "Programs", label: "Programs", href: "/admin/academy/programs", icon: GraduationCap },
+  { key: "Registrations", label: "Registrations", href: "/admin/academy/registrations", icon: Users },
   {
-    key: "Overview",
-    label: "Overview",
-    href: "/admin/academy",
-    icon: LayoutPanelTop,
+    key: "Certificates", label: "Certificates", icon: Award,
+    children: [
+      { key: "Certificates", label: "Issued Certificates", href: "/admin/academy/certificates", icon: Award },
+      { key: "Templates", label: "Certificate Templates", href: "/admin/academy/certificate-templates", icon: NotepadTextDashed },
+    ],
   },
-  {
-    key: "Programs",
-    label: "Programs",
-    href: "/admin/academy/programs",
-    icon: GraduationCap,
-  },
-  {
-    key: "Registrations",
-    label: "Registrations",
-    href: "/admin/academy/registrations",
-    icon: Users,
-  },
-  {
-    key: "Payments",
-    label: "Payments",
-    href: "/admin/academy/payments",
-    icon: BadgeDollarSign,
-  },
-  {
-    key: "Refunds",
-    label: "Refunds",
-    href: "/admin/finance/refunds",
-    icon: RotateCcw,
-  },
-  {
-    key: "Certificates",
-    label: "Issued certs",
-    href: "/admin/academy/certificates",
-    icon: Award,
-  },
-  {
-    key: "Categories",
-    label: "Categories",
-    href: "/admin/academy/categories",
-    icon: Dock,
-  },
+  { key: "Categories", label: "Categories", href: "/admin/academy/categories", icon: Dock },
+  { key: "Instructors", label: "Instructors", href: "/admin/bootcamp/instructors", icon: UserStar },
+  { key: "Newsroom", label: "Newsroom", href: "/admin/academy/newsroom", icon: Newspaper },
+  { key: "Sessions", label: "Sessions", href: "/admin/academy/livesessions", icon: Presentation },
+];
 
-  {
-    key: "Templates",
-    label: "Cert templates",
-    href: "/admin/academy/certificate-templates",
-    icon: NotepadTextDashed,
-  },
-
-  {
-    key: "Instructors",
-    label: "Instructors",
-    href: "/admin/bootcamp/instructors",
-    icon: UserStar,
-  },
-
-  {
-    key: "Newsroom",
-    label: "Newsroom",
-    href: "/admin/academy/newsroom",
-    icon: Newspaper,
-  },
-  {
-    key: "Sessions",
-    label: "Sessions",
-    href: "/admin/academy/livesessions",
-    icon: Presentation,
-  },
-] as const;
-
-/**
- * Render consistent navigation across Finance pages.
- */
+/* Render compact Academy navigation with a grouped Certificates dropdown. */
 export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  /* Close the dropdown when an administrator clicks outside the navigation. */
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenDropdown(null);
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  /* Toggle a navigation dropdown without changing the current page. */
+  function toggleDropdown(key: string) {
+    setOpenDropdown((active) => active === key ? null : key);
+  }
+
   return (
-    <nav aria-label="Academy navigation" className="overflow-x-auto">
-      <div className="inline-flex min-w-full gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <nav aria-label="Academy navigation" className="relative w-full min-w-0 max-w-full">
+      <div ref={navRef} className="flex w-full min-w-0 flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-950">
         {items.map((item) => {
           const Icon = item.icon;
+          const active = item.key === current || item.children?.some((child) => child.key === current) === true;
+          const isOpen = openDropdown === item.key;
 
-          const active = item.key === current;
+          if (!item.children?.length && item.href) {
+            return <a key={item.key} href={item.href} aria-current={active ? "page" : undefined}
+              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${active ? "bg-primary text-white dark:bg-white dark:text-slate-950" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
+              <Icon size={16} />{item.label}
+            </a>;
+          }
 
-          return (
-            <a
-              key={item.key}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
-                active
-                  ? "bg-primary text-white dark:bg-white dark:text-slate-950"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Icon size={16} />
-              {item.label}
-            </a>
-          );
+          return <div key={item.key} className="relative">
+            <button type="button" onClick={() => toggleDropdown(item.key)} aria-expanded={isOpen} aria-haspopup="menu"
+              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${active ? "bg-primary text-white dark:bg-white dark:text-slate-950" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
+              <Icon size={16} />{item.label}<ChevronDown size={14} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </button>
+            {isOpen && <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-950">
+              {item.children?.map((child) => {
+                const ChildIcon = child.icon;
+                const childActive = child.key === current;
+                return <a key={child.href} href={child.href} role="menuitem" aria-current={childActive ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${childActive ? "bg-primary/10 text-primary dark:bg-white/10 dark:text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
+                  <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${childActive ? "bg-primary/10 text-primary" : "bg-blue-500 text-white"}`}><ChildIcon size={15} /></span>
+                  {child.label}
+                </a>;
+              })}
+            </div>}
+          </div>;
         })}
       </div>
     </nav>
