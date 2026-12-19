@@ -49,7 +49,7 @@ export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
 
   return (
     <nav aria-label="Academy navigation" className="relative w-full min-w-0 max-w-full">
-      <div ref={navRef} className="flex w-full min-w-0 flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <div ref={navRef} className="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-sm [scrollbar-width:thin] dark:border-slate-800 dark:bg-slate-950">
         {items.map((item) => {
           const Icon = item.icon;
           const active = item.key === current || item.children?.some((child) => child.key === current) === true;
