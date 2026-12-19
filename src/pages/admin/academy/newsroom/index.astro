@@ -1,0 +1,17 @@
+---
+import AdminLayout from "../../../../layouts/AdminLayout.astro";
+import Header from "../../../../components/admin/UI/Header.astro";
+import AcademyModuleNav from "../../../../components/admin/academy/AcademyModuleNav";
+import NewsroomAdmin from "../../../../components/admin/academy/NewsroomAdmin";
+---
+
+<AdminLayout title="Academy Newsroom">
+  <Header title="Academy Newsroom" />
+  <main class="space-y-6 p-5 lg:p-6">
+    <div>
+      <p class="text-sm text-slate-500">Create and manage editorial stories for every authenticated Academy learner.</p>
+    </div>
+    <AcademyModuleNav current="Newsroom" />
+    <NewsroomAdmin client:load />
+  </main>
+</AdminLayout>
