@@ -105,9 +105,10 @@ export default function StudentNewsroom() {
             backgroundSize: "cover",
           }}
         >
-          <div className="relative max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">The Newsroom</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 md:text-base">
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/55 to-slate-950/15" aria-hidden="true" />
+          <div className="relative z-10 max-w-2xl rounded-2xl border border-white/10 bg-slate-950/25 p-4 shadow-lg backdrop-blur-[2px] md:p-5">
+            <h2 className="text-3xl font-bold tracking-tight text-white drop-shadow-md md:text-4xl">The Newsroom</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white drop-shadow md:text-base">
               Your space for Academy updates, technology insights, learning resources, career opportunities and community stories.
             </p>
           </div>
