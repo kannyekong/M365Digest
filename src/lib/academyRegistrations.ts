@@ -34,6 +34,8 @@ export interface AcademyRegistrationRecord extends Omit<
 export interface AcademyRegistrationFilters {
   search?: string;
   programId?: string;
+  /** Special filter value for registrations that have not selected a program. */
+  programSelection?: "none";
   registrationStatus?: AcademyRegistrationStatus | "all";
   paymentStatus?: AcademyPaymentStatus | "all";
   dateFrom?: string;
@@ -147,7 +149,9 @@ export async function listAcademyRegistrations({
   );
 
   // Filter registrations by the selected program.
-  if (filters.programId) {
+  if (filters.programSelection === "none") {
+    query = query.is("program_id", null);
+  } else if (filters.programId) {
     query = query.eq("program_id", filters.programId);
   }
 
