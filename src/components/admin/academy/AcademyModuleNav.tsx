@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   LayoutPanelTop, GraduationCap, Users, Award, Dock, UserStar,
   Presentation, Newspaper, ChevronDown, NotepadTextDashed,
@@ -32,11 +33,14 @@ const items: NavItem[] = [
 export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
 
   /* Close the dropdown when an administrator clicks outside the navigation. */
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenDropdown(null);
+      if (navRef.current?.contains(event.target as Node) || menuRef.current?.contains(event.target as Node)) return;\n      setOpenDropdown(null);
     }
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
@@ -63,21 +67,24 @@ export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
           }
 
           return <div key={item.key} className="relative">
-            <button type="button" onClick={() => toggleDropdown(item.key)} aria-expanded={isOpen} aria-haspopup="menu"
+            <button ref={item.key === "Certificates" ? triggerRef : undefined} type="button" onClick={() => toggleDropdown(item.key)} aria-expanded={isOpen} aria-haspopup="menu"
               className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${active ? "bg-primary text-white dark:bg-white dark:text-slate-950" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
               <Icon size={16} />{item.label}<ChevronDown size={14} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
             </button>
-            {isOpen && <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-950">
-              {item.children?.map((child) => {
-                const ChildIcon = child.icon;
-                const childActive = child.key === current;
-                return <a key={child.href} href={child.href} role="menuitem" aria-current={childActive ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${childActive ? "bg-primary/10 text-primary dark:bg-white/10 dark:text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
-                  <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${childActive ? "bg-primary/10 text-primary" : "bg-blue-500 text-white"}`}><ChildIcon size={15} /></span>
-                  {child.label}
-                </a>;
-              })}
-            </div>}
+            {isOpen && typeof document !== "undefined" && createPortal(
+              <div ref={menuRef} role="menu" style={{ position: "fixed", top: menuPosition.top, left: menuPosition.left, zIndex: 9999 }} className="w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-950">
+                {item.children?.map((child) => {
+                  const ChildIcon = child.icon;
+                  const childActive = child.key === current;
+                  return <a key={child.href} href={child.href} role="menuitem" aria-current={childActive ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${childActive ? "bg-primary/10 text-primary dark:bg-white/10 dark:text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"}`}>
+                    <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${childActive ? "bg-primary/10 text-primary" : "bg-blue-500 text-white"}`}><ChildIcon size={15} /></span>
+                    {child.label}
+                  </a>;
+                })}
+              </div>,
+              document.body
+            )}
           </div>;
         })}
       </div>
