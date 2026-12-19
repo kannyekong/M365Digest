@@ -9,6 +9,7 @@ import {
   UserStar,
   RotateCcw,
   Presentation,
+  Newspaper,
 } from "lucide-react";
 
 interface AcademyModuleNavProps {
@@ -22,7 +23,8 @@ interface AcademyModuleNavProps {
     | "Templates"
     | "Sessions"
     | ""
-    | "Instructors";
+    | "Instructors"
+    | "Newsroom";
 }
 
 const items = [
@@ -83,6 +85,12 @@ const items = [
     icon: UserStar,
   },
 
+  {
+    key: "Newsroom",
+    label: "Newsroom",
+    href: "/admin/academy/newsroom",
+    icon: Newspaper,
+  },
   {
     key: "Sessions",
     label: "Sessions",
