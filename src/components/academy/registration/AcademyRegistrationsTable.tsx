@@ -61,6 +61,7 @@ type SortDirection = "asc" | "desc";
 interface RegistrationFilterState {
   search: string;
   programId: string;
+  programSelection: "all" | "none";
   registrationStatus: AcademyRegistrationStatus | "all";
   paymentStatus: AcademyPaymentStatus | "all";
   dateFrom: string;
@@ -70,6 +71,7 @@ interface RegistrationFilterState {
 const DEFAULT_FILTERS: RegistrationFilterState = {
   search: "",
   programId: "",
+  programSelection: "all",
   registrationStatus: "all",
   paymentStatus: "all",
   dateFrom: "",
@@ -389,7 +391,8 @@ export default function AcademyRegistrationsTable() {
   const serviceFilters = useMemo<AcademyRegistrationFilters>(
     () => ({
       search: filters.search.trim() || undefined,
-      programId: filters.programId || undefined,
+      programId: filters.programSelection === "all" ? filters.programId || undefined : undefined,
+      programSelection: filters.programSelection === "none" ? "none" : undefined,
       registrationStatus: filters.registrationStatus,
       paymentStatus: filters.paymentStatus,
       dateFrom: filters.dateFrom || undefined,
@@ -829,7 +832,7 @@ export default function AcademyRegistrationsTable() {
   const activeFilterCount = useMemo(() => {
     return [
       filters.search,
-      filters.programId,
+      filters.programSelection !== "all" ? filters.programSelection : filters.programId,
       filters.registrationStatus !== "all" ? filters.registrationStatus : "",
       filters.paymentStatus !== "all" ? filters.paymentStatus : "",
       filters.dateFrom,
@@ -961,11 +964,14 @@ export default function AcademyRegistrationsTable() {
                 id="registration-program-filter"
                 value={filters.programId}
                 onChange={(event) => {
-                  updateFilter("programId", event.target.value);
+                  const selectedValue = event.target.value;
+                  updateFilter("programId", selectedValue === "__no_program__" ? "" : selectedValue);
+                  updateFilter("programSelection", selectedValue === "__no_program__" ? "none" : "all");
                 }}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
               >
                 <option value="">All programs</option>
+                <option value="__no_program__">No Program</option>
 
                 {programOptions.map((program) => (
                   <option key={program.id} value={program.id}>
