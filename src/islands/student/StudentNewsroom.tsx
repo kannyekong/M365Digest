@@ -22,32 +22,11 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-// Extracts readable text from the stored Tiptap document without rendering untrusted HTML.
-function extractDocumentText(value: unknown): string[] {
-  const paragraphs: string[] = [];
-  function walk(node: unknown) {
-    if (!node || typeof node !== "object") return;
-    const item = node as { type?: string; text?: string; content?: unknown[] };
-    if (item.type === "paragraph" || item.type === "heading") {
-      const text = (item.content ?? []).map((child) => {
-        const part = child as { text?: string; content?: unknown[] };
-        return part.text ?? "";
-      }).join("");
-      if (text.trim()) paragraphs.push(text.trim());
-      return;
-    }
-    (item.content ?? []).forEach(walk);
-  }
-  walk(value);
-  return paragraphs;
-}
-
 export default function StudentNewsroom() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -146,7 +125,7 @@ export default function StudentNewsroom() {
         ) : (
           <>
             {featured && (
-              <button onClick={() => setSelectedArticle(featured)} className="group grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 md:grid-cols-[1.05fr_1fr]">
+              <button onClick={() => { window.location.href = `/student/newsroom/${encodeURIComponent(featured.slug)}`; }} className="group grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 md:grid-cols-[1.05fr_1fr]">
                 <div className="min-h-56 bg-gradient-to-br from-indigo-100 via-sky-50 to-orange-50 dark:from-indigo-950 dark:via-slate-900 dark:to-orange-950">
                   {featured.cover_image_url ? <img src={featured.cover_image_url} alt="" className="h-full min-h-56 w-full object-cover" /> : <div className="flex h-full min-h-56 items-center justify-center"><Newspaper size={58} className="text-indigo-300 dark:text-indigo-700" /></div>}
                 </div>
@@ -162,7 +141,7 @@ export default function StudentNewsroom() {
             {remaining.length > 0 && <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {remaining.map((article) => (
                 <article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <button onClick={() => setSelectedArticle(article)} className="block w-full text-left">
+                  <button onClick={() => { window.location.href = `/student/newsroom/${encodeURIComponent(article.slug)}`; }} className="block w-full text-left">
                     <div className="h-44 bg-gradient-to-br from-sky-50 to-indigo-100 dark:from-slate-800 dark:to-indigo-950">{article.cover_image_url ? <img src={article.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><Newspaper size={38} className="text-indigo-300 dark:text-indigo-700" /></div>}</div>
                     <div className="p-5">
                       <div className="flex items-center gap-2 text-xs text-slate-400"><CalendarDays size={13} />{formatDate(article.published_at)}<span>·</span>{article.read_time_minutes} min read</div>
@@ -177,19 +156,6 @@ export default function StudentNewsroom() {
           </>
         )}
 
-        {selectedArticle && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedArticle(null); }}>
-            <section role="dialog" aria-modal="true" aria-labelledby="newsroom-article-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl dark:bg-slate-900">
-              <div className="relative h-52 bg-gradient-to-br from-indigo-100 to-sky-100 dark:from-indigo-950 dark:to-slate-800">{selectedArticle.cover_image_url && <img src={selectedArticle.cover_image_url} alt="" className="h-full w-full object-cover" />}<button onClick={() => setSelectedArticle(null)} className="absolute right-4 top-4 rounded-full bg-slate-950/70 px-3 py-2 text-sm text-white">Close</button></div>
-              <div className="p-6 md:p-9">
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400"><span>{selectedArticle.author_label}</span><span>·</span><span>{formatDate(selectedArticle.published_at)}</span><span>·</span><span>{selectedArticle.read_time_minutes} min read</span></div>
-                <h2 id="newsroom-article-title" className="mt-3 text-2xl font-bold leading-tight text-slate-900 dark:text-white md:text-3xl">{selectedArticle.title}</h2>
-                {selectedArticle.excerpt && <p className="mt-4 border-b border-slate-100 pb-5 text-base leading-7 text-slate-600 dark:border-slate-800 dark:text-slate-300">{selectedArticle.excerpt}</p>}
-                <div className="prose prose-slate mt-6 max-w-none dark:prose-invert">{extractDocumentText(selectedArticle.content).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-              </div>
-            </section>
-          </div>
-        )}
       </div>
     </main>
   );
