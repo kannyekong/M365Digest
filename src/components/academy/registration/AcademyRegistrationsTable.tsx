@@ -962,7 +962,7 @@ export default function AcademyRegistrationsTable() {
 
               <select
                 id="registration-program-filter"
-                value={filters.programId}
+                value={filters.programSelection === "none" ? "__no_program__" : filters.programId}
                 onChange={(event) => {
                   const selectedValue = event.target.value;
                   updateFilter("programId", selectedValue === "__no_program__" ? "" : selectedValue);
