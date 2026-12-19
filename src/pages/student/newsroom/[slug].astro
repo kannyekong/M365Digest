@@ -1,0 +1,15 @@
+---
+import StudentLayout from "../../../layouts/StudentLayout.astro";
+import StudentNewsroomArticle from "../../../islands/student/StudentNewsroomArticle";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+---
+
+<StudentLayout
+  title="Newsroom Article | CloudTweak Academy"
+  description="Read the latest stories and updates from CloudTweak Academy."
+>
+  <StudentNewsroomArticle client:load slug={slug ?? ""} />
+</StudentLayout>
