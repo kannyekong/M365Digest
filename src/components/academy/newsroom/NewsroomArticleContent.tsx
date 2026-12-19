@@ -21,7 +21,7 @@ export default function NewsroomArticleContent({ content }: { content: unknown }
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "prose prose-slate mt-6 max-w-none text-base leading-7 dark:prose-invert prose-p:my-4 prose-p:text-base prose-p:leading-7 prose-li:text-base prose-li:leading-7 prose-headings:font-bold prose-img:rounded-xl",
+        class: "prose prose-sm prose-slate mt-6 max-w-none text-sm leading-6 dark:prose-invert prose-p:my-4 prose-p:text-sm prose-p:leading-6 prose-li:text-sm prose-li:leading-6 prose-headings:font-bold prose-img:rounded-xl",
       },
     },
   });
