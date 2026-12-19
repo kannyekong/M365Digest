@@ -48,7 +48,20 @@ export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
 
   /* Toggle a navigation dropdown without changing the current page. */
   function toggleDropdown(key: string) {
-    setOpenDropdown((active) => active === key ? null : key);
+    if (openDropdown === key) {
+      setOpenDropdown(null);
+      return;
+    }
+
+    /* Read the trigger position only after a user interaction in the browser. */
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (rect) {
+      setMenuPosition({
+        top: rect.bottom + 8,
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - 248)),
+      });
+    }
+    setOpenDropdown(key);
   }
 
   return (
