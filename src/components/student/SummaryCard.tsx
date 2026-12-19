@@ -53,10 +53,10 @@ export default function SummaryCard({
         </div>
 
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconBackgroundColor} ${iconColor} ring-1 ring-inset ring-black/[0.03] dark:ring-white/[0.04]`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBackgroundColor} ${iconColor} ring-1 ring-inset ring-black/[0.03] dark:ring-white/[0.04]`}
           aria-hidden="true"
         >
-          <Icon size={23} strokeWidth={1.9} />
+          <Icon size={21} strokeWidth={1.9} />
         </div>
       </div>
 
