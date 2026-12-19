@@ -8,6 +8,7 @@ type Props = {
 const navigationItems = [
   { label: "Dashboard Overview", href: "/student/dashboard", icon: "grid" },
   { label: "Explore Courses", href: "/student/allcourses", icon: "sparkles" },
+  { label: "Newsroom", href: "/student/newsroom", icon: "news" },
   {
     label: "My Courses",
     href: "/student/courses",
@@ -67,6 +68,13 @@ function NavigationIcon({
           <path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z" />
           <path d="M6 11v5c3.7 3 8.3 3 12 0v-5" />
           <path d="M21.5 9v6" />
+        </svg>
+      );
+    case "news":
+      return (
+        <svg {...common}>
+          <path d="M4 4h16v16H4z" />
+          <path d="M8 8h8M8 12h8M8 16h5" />
         </svg>
       );
     case "library":
