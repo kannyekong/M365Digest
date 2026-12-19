@@ -105,7 +105,7 @@ export default function StudentNewsroom() {
             backgroundSize: "cover",
           }}
         >
-          <div className="absolute inset-0 bg-slate-950/30" aria-hidden="true" />
+          <div className="absolute inset-0 bg-slate-950/40" aria-hidden="true" />
           <div className="relative z-10 max-w-2xl p-4 md:p-5">
             <h2 className="text-3xl font-bold tracking-tight text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.45)] md:text-4xl">The Newsroom</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.45)] md:text-base">
