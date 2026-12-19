@@ -40,7 +40,8 @@ export default function AcademyModuleNav({ current }: AcademyModuleNavProps) {
   /* Close the dropdown when an administrator clicks outside the navigation. */
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
-      if (navRef.current?.contains(event.target as Node) || menuRef.current?.contains(event.target as Node)) return;\n      setOpenDropdown(null);
+      if (navRef.current?.contains(event.target as Node) || menuRef.current?.contains(event.target as Node)) return;
+      setOpenDropdown(null);
     }
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
