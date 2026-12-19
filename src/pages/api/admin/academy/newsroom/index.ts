@@ -7,7 +7,7 @@ function respond(body: Record<string, unknown>, status = 200) {
 
 // Authenticate the bearer token and verify the configured admin email allowlist before using service-role access.
 async function getAdmin(request: Request) {
-  const token = request.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return { error: "Authentication is required.", status: 401 as const };
   const url = import.meta.env.SUPABASE_URL;
   const key = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
