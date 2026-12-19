@@ -1,4 +1,5 @@
 import { useEditor, EditorContent } from "@tiptap/react";
+import { useEffect } from "react";
 import type { JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -45,10 +46,11 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
         class: "prose prose-sm max-w-none min-h-[320px] px-4 py-3 text-slate-800 outline-none dark:prose-invert dark:text-slate-100 sm:prose-base",
       },
     },
+    onCreate: ({ editor: currentEditor }) => onChange(JSON.stringify(currentEditor.getJSON())),
     onUpdate: ({ editor: currentEditor }) => onChange(JSON.stringify(currentEditor.getJSON())),
   });
 
-  // Apply a formatting command while keeping the editor focused.
+  // Keep the editor synchronized when an administrator switches between existing articles.\n  useEffect(() => {\n    if (!editor) return;\n    const nextContent = parseContent(value);\n    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(nextContent)) {\n      editor.commands.setContent(nextContent, { emitUpdate: false });\n    }\n  }, [editor, value]);\n\n  // Apply a formatting command while keeping the editor focused.
   function run(command: () => void) {
     if (editor) command();
   }
