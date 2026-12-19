@@ -1,5 +1,6 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
+import type { ReactNode } from "react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
@@ -71,7 +72,7 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
   }
 
   // Render a toolbar action with a visual active state based on the current selection.
-  function toolButton(label: string, icon: React.ReactNode, active: boolean, action: () => void, disabled = false) {
+  function toolButton(label: string, icon: ReactNode, active: boolean, action: () => void, disabled = false) {
     return (
       <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled}
         className={baseButton + " " + (active ? activeButton : inactiveButton)}
