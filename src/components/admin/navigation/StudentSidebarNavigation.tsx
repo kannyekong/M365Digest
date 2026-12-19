@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   LibraryBig,
+  Newspaper,
   Presentation,
   Receipt,
   Sparkles,
@@ -26,7 +27,8 @@ export type StudentNavigationIcon =
   | "receipt"
   | "allcourses"
   | "live-sessions"
-  | "support";
+  | "support"
+  | "newsroom";
 
 export interface StudentNavigationItem {
   title: string;
@@ -134,6 +136,9 @@ function getNavigationIcon(icon?: StudentNavigationIcon) {
 
     case "resources":
       return LibraryBig;
+
+    case "newsroom":
+      return Newspaper;
 
     case "progress":
       return BookOpen;
