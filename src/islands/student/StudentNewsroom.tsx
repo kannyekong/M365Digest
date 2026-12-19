@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Bookmark, CalendarDays, Clock3, Newspaper, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarDays, Clock3, Newspaper, Search } from "lucide-react";
 import { studentSupabase } from "../../lib/superbase";
 
 type Category = { id: string; name: string; slug: string };
@@ -100,9 +100,6 @@ export default function StudentNewsroom() {
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-7 text-white md:p-10">
           <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
           <div className="relative max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-indigo-100">
-              <Sparkles size={14} /> CLOUDTWEAK ACADEMY
-            </div>
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">The Newsroom</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 md:text-base">
               Your space for Academy updates, technology insights, learning resources, career opportunities and community stories.
