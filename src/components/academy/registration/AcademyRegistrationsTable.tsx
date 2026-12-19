@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import PaystackRefundModal from "../../admin/finance/PaystackRefundModal";
 import {
+  ACADEMY_REGISTRATIONS_NO_PROGRAM_FILTER,
   cancelAcademyRegistration,
   completeAcademyRegistration,
   confirmAcademyRegistration,
@@ -966,6 +967,9 @@ export default function AcademyRegistrationsTable() {
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
               >
                 <option value="">All programs</option>
+                <option value={ACADEMY_REGISTRATIONS_NO_PROGRAM_FILTER}>
+                  No Program
+                </option>
 
                 {programOptions.map((program) => (
                   <option key={program.id} value={program.id}>
