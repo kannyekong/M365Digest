@@ -85,7 +85,7 @@ export default function StudentNewsroomArticle({ slug }: { slug: string }) {
                 <span className="inline-flex items-center gap-1"><Clock3 size={14} />{article.read_time_minutes} min read</span>
               </div>
               <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-950 dark:text-white md:text-4xl">{article.title}</h1>
-              {article.excerpt && <p className="mt-5 border-b border-slate-100 pb-7 text-base leading-7 text-slate-600 dark:border-slate-800 dark:text-slate-300 md:text-lg md:leading-8">{article.excerpt}</p>}
+              {article.excerpt && <p className="mt-5 border-b border-slate-100 pb-7 text-base leading-7 text-slate-600 dark:border-slate-800 dark:text-slate-300">{article.excerpt}</p>}
               <div className="newsroom-article-body mt-8">
                 <NewsroomArticleContent content={article.content} />
               </div>
