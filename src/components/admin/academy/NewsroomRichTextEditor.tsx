@@ -22,7 +22,7 @@ function parseContent(value: string): JSONContent {
 
   return {
     type: "doc",
-    content: value.split(/\\n\\s*\\n/).filter(Boolean).map((paragraph) => ({
+    content: value.split(/\n\\s*\n/).filter(Boolean).map((paragraph) => ({
       type: "paragraph",
       content: [{ type: "text", text: paragraph }],
     })),
