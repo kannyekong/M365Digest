@@ -22,7 +22,7 @@ function parseContent(value: string): JSONContent {
 
   return {
     type: "doc",
-    content: value.split(/\n\\s*\n/).filter(Boolean).map((paragraph) => ({
+    content: value.split("\n\n").filter(Boolean).map((paragraph) => ({
       type: "paragraph",
       content: [{ type: "text", text: paragraph }],
     })),
@@ -50,7 +50,16 @@ export default function NewsroomRichTextEditor({ value, onChange }: Props) {
     onUpdate: ({ editor: currentEditor }) => onChange(JSON.stringify(currentEditor.getJSON())),
   });
 
-  // Keep the editor synchronized when an administrator switches between existing articles.\n  useEffect(() => {\n    if (!editor) return;\n    const nextContent = parseContent(value);\n    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(nextContent)) {\n      editor.commands.setContent(nextContent, { emitUpdate: false });\n    }\n  }, [editor, value]);\n\n  // Apply a formatting command while keeping the editor focused.
+  // Keep the editor synchronized when an administrator switches between existing articles.
+  useEffect(() => {
+    if (!editor) return;
+    const nextContent = parseContent(value);
+    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(nextContent)) {
+      editor.commands.setContent(nextContent, { emitUpdate: false });
+    }
+  }, [editor, value]);
+
+  // Apply a formatting command while keeping the editor focused.
   function run(command: () => void) {
     if (editor) command();
   }
