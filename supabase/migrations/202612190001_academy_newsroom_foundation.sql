@@ -286,3 +286,17 @@ create policy "Authenticated users read published newsroom events"
 -- No direct client write policies are granted for editorial content, categories, tags,
 -- poll configuration/options, or events. Admin APIs must authenticate and authorize admins
 -- before using the service-role key. Service-role access bypasses RLS by design.
+
+-- Seed the initial editorial taxonomy; administrators can manage it later through the CMS.
+insert into public.academy_newsroom_categories (name, slug, description, sort_order)
+values
+  ('Technology & Innovation', 'technology-innovation', 'Microsoft, cloud, AI, cybersecurity and technology insights.', 10),
+  ('Student Spotlight', 'student-spotlight', 'Student achievements, experiences and stories.', 20),
+  ('Career & Opportunities', 'career-opportunities', 'Career opportunities, certifications and professional development.', 30),
+  ('Learning Resources', 'learning-resources', 'Guides, tutorials and recommended learning materials.', 40),
+  ('Events & Webinars', 'events-webinars', 'Academy events, webinars and learning sessions.', 50),
+  ('Community', 'community', 'Polls and community-focused editorial content.', 60)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order;
