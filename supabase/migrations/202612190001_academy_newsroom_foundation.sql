@@ -300,3 +300,14 @@ on conflict (slug) do update
 set name = excluded.name,
     description = excluded.description,
     sort_order = excluded.sort_order;
+
+-- Explicit table privileges complement RLS policies for Supabase client roles.
+grant select on public.academy_newsroom_categories to authenticated;
+grant select on public.academy_newsroom_articles to authenticated;
+grant select on public.academy_newsroom_tags to authenticated;
+grant select on public.academy_newsroom_article_tags to authenticated;
+grant select, insert, delete on public.academy_newsroom_bookmarks to authenticated;
+grant select on public.academy_newsroom_polls to authenticated;
+grant select on public.academy_newsroom_poll_options to authenticated;
+grant select, insert on public.academy_newsroom_poll_votes to authenticated;
+grant select on public.academy_newsroom_events to authenticated;
