@@ -97,8 +97,14 @@ export default function StudentNewsroom() {
   return (
     <main className="min-h-screen bg-slate-50/70 p-5 dark:bg-slate-950 md:p-7">
       <div className="mx-auto max-w-[1400px] space-y-7">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-7 text-white md:p-10">
-          <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
+        <section
+          className="relative min-h-[190px] overflow-hidden rounded-3xl bg-slate-950 bg-cover bg-center p-7 text-white md:min-h-[230px] md:p-10"
+          style={{
+            backgroundImage: 'linear-gradient(90deg, rgba(2, 6, 23, 0.42), rgba(2, 6, 23, 0.08)), url("https://uziqrzfbfjucelzmaaeq.supabase.co/storage/v1/object/public/cloudtweak-media/general/2026/12/43223732-4133-4bac-a2a8-061dd3480d95.png")',
+            backgroundPosition: "center",
+            backgroundSize: "cover",
+          }}
+        >
           <div className="relative max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">The Newsroom</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 md:text-base">
