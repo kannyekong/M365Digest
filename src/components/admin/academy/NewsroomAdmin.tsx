@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Archive, FilePlus2, LoaderCircle, Newspaper, Pencil, Send, Star, Trash2 } from "lucide-react";
 import { supabase } from "../../../lib/superbase";
+import NewsroomRichTextEditor from "./NewsroomRichTextEditor";
 
 type Category = { id: string; name: string; is_active: boolean };
 type Article = { id: string; title: string; slug: string; excerpt: string | null; content: unknown; cover_image_url: string | null; status: string; author_label: string; is_featured: boolean; read_time_minutes: number; category_id: string | null; published_at: string | null; updated_at: string };
@@ -8,15 +9,11 @@ type FormState = { id: string; title: string; slug: string; excerpt: string; bod
 
 const emptyForm: FormState = { id: "", title: "", slug: "", excerpt: "", body: "", category_id: "", cover_image_url: "", author_label: "CloudTweak Editorial Team", read_time_minutes: "3", is_featured: false };
 
-// Convert plain editor paragraphs into the Tiptap JSON document shape used by Academy articles.
-function toTiptapDocument(value: string) {
-  return { type: "doc", content: value.split(/\n\s*\n/).map((paragraph) => ({ type: "paragraph", content: [{ type: "text", text: paragraph.trim() }] })).filter((paragraph) => paragraph.content[0].text) };
-}
-
-// Extract paragraph text from a stored Tiptap document for editing in the simple newsroom composer.
+// Preserve the complete Tiptap document when loading an existing article into the editor.
 function fromTiptapDocument(value: unknown): string {
-  const doc = value as { content?: Array<{ content?: Array<{ text?: string }> }> };
-  return (doc.content ?? []).map((node) => (node.content ?? []).map((part) => part.text ?? "").join("")).filter(Boolean).join("\n\n");
+  if (value && typeof value === "object" && (value as { type?: string }).type === "doc") return JSON.stringify(value);
+  if (typeof value === "string") return value;
+  return "";
 }
 
 export default function NewsroomAdmin() {
@@ -63,7 +60,7 @@ export default function NewsroomAdmin() {
   // Save a new draft or update an existing article without publishing it implicitly.
   async function saveDraft(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
-    const payload = { title: form.title, slug: form.slug, excerpt: form.excerpt, content: toTiptapDocument(form.body), category_id: form.category_id || null, cover_image_url: form.cover_image_url || null, author_label: form.author_label, read_time_minutes: Number(form.read_time_minutes), is_featured: form.is_featured };
+    const payload = { title: form.title, slug: form.slug, excerpt: form.excerpt, content: (() => { try { const parsed = JSON.parse(form.body); return parsed?.type === "doc" ? parsed : { type: "doc", content: [] }; } catch { return { type: "doc", content: form.body ? [{ type: "paragraph", content: [{ type: "text", text: form.body }] }] : [] }; } })(), category_id: form.category_id || null, cover_image_url: form.cover_image_url || null, author_label: form.author_label, read_time_minutes: Number(form.read_time_minutes), is_featured: form.is_featured };
     try {
       await request(form.id ? "PATCH" : "POST", form.id ? { id: form.id, ...payload } : payload);
       setNotice("Draft saved successfully."); setShowEditor(false); await load();
@@ -110,7 +107,7 @@ export default function NewsroomAdmin() {
           <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Estimated reading time (minutes)<input type="number" min={1} max={240} value={form.read_time_minutes} onChange={e => setForm(v => ({ ...v, read_time_minutes: e.target.value }))} className="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm dark:border-slate-700" /></label>
           <label className="flex items-center gap-2 self-end pb-3 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" checked={form.is_featured} onChange={e => setForm(v => ({ ...v, is_featured: e.target.checked }))} /> Feature this article</label>
         </div>
-        <label className="block space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Article body<textarea required rows={12} value={form.body} onChange={e => setForm(v => ({ ...v, body: e.target.value }))} placeholder="Write your article. Separate paragraphs with a blank line." className="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-3 text-sm leading-6 dark:border-slate-700" /></label>
+        <div className="space-y-2"><label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Article body</label><NewsroomRichTextEditor value={form.body} onChange={body => setForm(v => ({ ...v, body }))} /></div>
         <p className="text-xs text-slate-500">Saving creates or updates a draft. Use Publish from the article list when it is ready. Scheduled publishing is not enabled yet.</p>
         <div className="flex flex-wrap justify-end gap-2"><button type="button" onClick={() => setShowEditor(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm dark:border-slate-700">Cancel</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving && <LoaderCircle size={15} className="animate-spin" />}Save draft</button></div>
       </form>}
