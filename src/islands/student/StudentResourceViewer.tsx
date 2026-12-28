@@ -113,7 +113,14 @@ function getYouTubeVideoId(url: string) {
     }
 
     if (parsedUrl.hostname.includes("youtube.com")) {
-      return parsedUrl.searchParams.get("v");
+      const videoId = parsedUrl.searchParams.get("v");
+
+      if (videoId) {
+        return videoId;
+      }
+
+      const pathMatch = parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/]+)/);
+      return pathMatch?.[1] ?? null;
     }
 
     return null;
