@@ -25,6 +25,7 @@ import {
 } from "../../lib/academy";
 import { studentSupabase } from "../../lib/superbase";
 import StudentQuizPlayer from "./StudentQuizPlayer";
+import YouTubeResumePlayer from "./YouTubeResumePlayer";
 import type {
   AcademyResource,
   StudentResourceProgress,
@@ -112,7 +113,14 @@ function getYouTubeVideoId(url: string) {
     }
 
     if (parsedUrl.hostname.includes("youtube.com")) {
-      return parsedUrl.searchParams.get("v");
+      const videoId = parsedUrl.searchParams.get("v");
+
+      if (videoId) {
+        return videoId;
+      }
+
+      const pathMatch = parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/]+)/);
+      return pathMatch?.[1] ?? null;
     }
 
     return null;
@@ -676,6 +684,29 @@ export default function StudentResourceViewer({
     }
 
     if (resource.resource_type === "video") {
+      // Use the YouTube IFrame API for resumable playback when the resource is hosted on YouTube.
+      const youtubeVideoId =
+        resource.provider === "youtube"
+          ? getYouTubeVideoId(resource.external_url ?? "")
+          : null;
+
+      if (youtubeVideoId) {
+        return (
+          <YouTubeResumePlayer
+            key={resource.id}
+            videoId={youtubeVideoId}
+            title={resource.title}
+            enrollmentId={enrollmentId}
+            resourceId={resource.id}
+            initialPositionSeconds={
+              progress[resource.id]?.last_position_seconds ?? 0
+            }
+            isFullscreen={isFullscreen}
+          />
+        );
+      }
+
+      // Keep the existing embedded-player experience for Vimeo resources.
       const embedUrl = getVideoEmbedUrl(resource);
 
       if (embedUrl) {

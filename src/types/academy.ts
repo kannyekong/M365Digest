@@ -575,6 +575,12 @@ export interface StudentResourceProgress {
   completed_at: string | null;
   last_accessed_at: string | null;
 
+  /** Last saved video playback position, in seconds. */
+  last_position_seconds: number;
+
+  /** Last known video duration, in seconds. */
+  duration_seconds: number | null;
+
   created_at: string;
   updated_at: string;
 }
