@@ -115,7 +115,7 @@ export default function YouTubeResumePlayer({
   const playerRef = useRef<YouTubePlayer | null>(null);
   const intervalRef = useRef<number | null>(null);
   const initialPositionRef = useRef(initialPositionSeconds);
-  const lastSavedPositionRef = useRef(initialPositionSeconds);
+  const lastSavedPositionRef = useRef(0);
   const saveInFlightRef = useRef(false);
   const [isReady, setIsReady] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -213,6 +213,20 @@ export default function YouTubeResumePlayer({
       }
     }
 
+    // Save promptly when the student switches tabs or closes the page.
+    function saveWhenPageIsHidden() {
+      if (document.visibilityState === "hidden") {
+        void savePosition(true);
+      }
+    }
+
+    function saveBeforePageExit() {
+      void savePosition(true);
+    }
+
+    document.addEventListener("visibilitychange", saveWhenPageIsHidden);
+    window.addEventListener("pagehide", saveBeforePageExit);
+
     async function initialisePlayer() {
       try {
         const youtube = await loadYouTubeApi();
@@ -276,6 +290,8 @@ export default function YouTubeResumePlayer({
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", saveWhenPageIsHidden);
+      window.removeEventListener("pagehide", saveBeforePageExit);
       stopProgressTimer();
       void savePosition(true);
       playerRef.current?.destroy();
@@ -291,7 +307,7 @@ export default function YouTubeResumePlayer({
           (isFullscreen ? "aspect-video max-h-[78vh]" : "aspect-video")
         }
       >
-        <div ref={containerRef} className="h-full w-full" />
+        <div ref={containerRef} className="h-full w-full" aria-label={title} />
 
         {!isReady && !playerError ? (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950 text-sm text-white">
